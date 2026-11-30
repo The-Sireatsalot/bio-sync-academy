@@ -10,7 +10,20 @@ fi
 : "${PORT:=8080}"
 : "${BASE_PATH:=/}"
 : "${WEB_PORT:=5173}"
-: "${DATABASE_URL:?DATABASE_URL is not set. Copy .env.example to .env and fill it in.}"
+if [ -z "${DATABASE_URL:-}" ]; then
+  cat >&2 <<'MSG'
+DATABASE_URL is not set, so the API will exit on startup.
+
+  1. Start Postgres, e.g.
+       docker run -d --name biosync-db -p 5432:5432 \
+         -e POSTGRES_PASSWORD=postgres postgres:16
+  2. Put this line in .env:
+       DATABASE_URL=postgresql://postgres:postgres@localhost:5432/biosync
+  3. Create the schema:  pnpm db:push
+
+The web app still runs without a database; the API will retry on restart.
+MSG
+fi
 
 export PORT BASE_PATH
 export VITE_API_URL="${VITE_API_URL:-http://localhost:$PORT}"

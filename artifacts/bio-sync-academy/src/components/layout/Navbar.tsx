@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { GlobalSearch, SearchButton } from "./GlobalSearch";
 import { useQuery } from "@tanstack/react-query";
-import logoPngPath from "@assets/logo.jpg";
+
 import { useAuth } from "../../contexts/AuthContext";
 import { api } from "../../lib/api";
 import { isAdminEmail } from "../../lib/admin";
@@ -352,7 +352,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to={isAuthenticated ? "/dashboard" : "/"} className="flex items-center gap-3 shrink-0">
-            <img src={logoPngPath} alt="Bio-Sync Academy" className="w-8 h-8 rounded-full" />
+            <img src="/logo.svg" alt="Bio-Sync Academy" className="w-8 h-8 rounded-full" />
             <span className="text-white font-bold text-lg tracking-tight">Bio-Sync Academy</span>
           </Link>
 

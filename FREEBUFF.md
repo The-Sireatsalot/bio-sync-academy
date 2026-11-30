@@ -1,70 +1,119 @@
 # Running this on Freebuff
 
-Short version, in order. Should take under ten minutes.
+Ten minutes from clone to a working app. Only **one** thing is strictly required: a PostgreSQL database.
+
+Live site for reference: <https://biosyncacademy.com>
+
+---
 
 ## 1. Clone and install
 
 ```bash
 git clone https://github.com/The-Sireatsalot/bio-sync-academy.git
 cd bio-sync-academy
-npm i -g pnpm     # the repo refuses npm install — pnpm only
+npm i -g pnpm          # this repo is pnpm-only; npm install is blocked on purpose
 pnpm install
 ```
 
-## 2. Get a database
+`pnpm install` takes about a minute and needs no configuration.
 
-You need PostgreSQL. Any of these work:
+## 2. Give it a database
 
-- A managed Postgres (Neon, Supabase, Railway) — easiest, just grab the connection string.
-- A local container: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:16`
+Either point at a managed Postgres (Neon, Supabase, Railway, Render) and copy its connection string,
+or run one locally:
 
-## 3. Set your environment
+```bash
+docker run -d --name biosync-db -p 5432:5432 \
+  -e POSTGRES_PASSWORD=postgres postgres:16
+```
+
+## 3. Create `.env`
 
 ```bash
 cp .env.example .env
 ```
 
-Then edit `.env` — the three that actually matter to boot:
+Then set **`DATABASE_URL`** and nothing else is mandatory:
 
-- `PORT` — leave at `8080` unless something else is using it
-- `BASE_PATH` — leave as `/`
-- `DATABASE_URL` — your Postgres string
+```ini
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/biosync
+```
 
-Everything else is optional. No AI key means MAIA and pathway generation won't answer, but the site still loads. No Stripe key means pricing pages render but checkout won't work.
+Create the tables once:
+
+```bash
+pnpm db:push
+```
 
 ## 4. Run it
 
 ```bash
-bash scripts/dev-freebuff.sh
+pnpm dev
 ```
 
-That starts the API on :8080 and the web app on :5173. Open <http://localhost:5173>.
+That launches the API on `:8080` and the web app on `:5173`. Open <http://localhost:5173>.
 
-If you'd rather run them separately:
+Prefer separate terminals?
 
 ```bash
-PORT=8080 pnpm --filter @workspace/api-server run dev
-PORT=5173 BASE_PATH=/ pnpm --filter @workspace/bio-sync-academy run dev
+pnpm dev:api    # API on :8080
+pnpm dev:web    # web app on :5173
 ```
 
-## Things that will bite you
+`PORT`, `BASE_PATH`, and every other variable now have working defaults, so the two commands above
+run without any environment setup beyond the database.
+
+## What runs without extra keys
+
+- **No AI key** — the site, question bank, and navigation all work. MAIA chat and AI pathway
+  generation will not answer; they need `AI_INTEGRATIONS_OPENAI_API_KEY` and
+  `AI_INTEGRATIONS_OPENAI_BASE_URL` (any OpenAI-compatible endpoint works).
+- **No Clerk key** — a "Dev Login" button appears instead of real sign-in. Expected locally.
+- **No Stripe key** — the pricing page renders; checkout and billing pages do not.
+- **Video** — `public/videos/pediatric-lecture.mp4` (195 MB) is not in the repo because GitHub
+  refuses files that large. The Pediatrics page renders without it; drop a file at that path
+  locally if you want the lecture to play.
+
+## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `PORT environment variable is required` | Both servers hard-fail without it | Set `PORT` for each process |
-| `BASE_PATH environment variable is required` | Vite config demands it | Set `BASE_PATH=/` |
-| API exits immediately | No `DATABASE_URL` | Set it, then `pnpm --filter @workspace/db run push` |
-| `Use pnpm instead` on install | Preinstall guard blocks npm/yarn | Use pnpm |
-| Dev Login appears instead of Clerk | `CLERK_PUBLISHABLE_KEY` unset | That's expected in dev; set the key for real auth |
+| `DATABASE_URL must be set` | No database configured | Set `DATABASE_URL` in `.env` |
+| `relation "..." does not exist` | Tables never created | Run `pnpm db:push` |
+| `Use pnpm instead` on install | The preinstall guard blocks npm/yarn | Use `pnpm` |
+| Port already in use | Something else on 8080/5173 | `PORT=8090 pnpm dev:api`, `pnpm dev:web -- --port 5174` |
+| Dev Login button appears | `CLERK_PUBLISHABLE_KEY` unset | Expected in local dev |
+| MAIA returns an error | No AI credentials | Set the two `AI_INTEGRATIONS_OPENAI_*` variables |
 
 ## Deploying
 
 ```bash
-PORT=8080 BASE_PATH=/ pnpm run build
+pnpm build
 ```
 
-Static output lands in `artifacts/bio-sync-academy/dist/public`; the API bundle is `artifacts/api-server/dist/index.mjs`. Any Node host with Postgres works.
+Static assets land in `artifacts/bio-sync-academy/dist/public`; the API bundle is
+`artifacts/api-server/dist/index.mjs`. Any Node host with Postgres works — set `PORT` in the host's
+environment and it will bind to it.
 
-## What's missing
+## Where to read the code
 
-`public/videos/pediatric-lecture.mp4` is not in the repo — it's 195 MB, over GitHub's limit. Add it back locally if you need the Pediatrics video.
+| Path | What it is |
+|---|---|
+| `artifacts/bio-sync-academy` | React + Vite frontend (pages, components, hooks) |
+| `artifacts/api-server` | Express 5 API (routes, Stripe, auth, question bank I/O) |
+| `lib/db` | Drizzle schema and connection |
+| `lib/api-spec`, `lib/api-zod`, `lib/api-client` | Shared OpenAPI contract + generated types |
+| `scripts` | One-off jobs (seed products, generate question bank) |
+| `docs`, `replit.md` | Architecture notes and feature inventory |
+
+## Notes for whoever picks this up on Freebuff
+
+This project started life on Replit. Anything tied to Replit is now optional:
+
+- **Stripe** reads `REPLIT_CONNECTORS_HOSTNAME`, but falls straight through to `STRIPE_SECRET_KEY`
+  and `STRIPE_WEBHOOK_SECRET` when that is absent. Set those two and billing works here.
+- **Email** (invoice credit audit, model orders) uses `@replit/connectors-sdk`. Those are admin-only
+  paths; everything else works without them. If you need that email, swap it for a normal SMTP or
+  API-key sender in `artifacts/api-server/src/lib/`.
+- **Vite plugins** (`@replit/vite-plugin-*`) are loaded if installed and skipped if not.
+- **`.replit` / `replit.md`** are leftovers documenting the original layout; nothing depends on them.

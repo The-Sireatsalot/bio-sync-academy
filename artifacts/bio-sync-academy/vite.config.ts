@@ -3,15 +3,20 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import fs from "fs";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
-const rawPort = process.env.PORT;
-
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
+// Replit's dev overlay is optional — it only renders inside Replit, so it is
+// loaded lazily and skipped everywhere else (Freebuff, local, CI).
+async function replitOverlay(): Promise<Plugin | null> {
+  if (!process.env.REPL_ID) return null;
+  try {
+    const mod = await import("@replit/vite-plugin-runtime-error-modal");
+    return mod.default();
+  } catch {
+    return null;
+  }
 }
+
+const rawPort = process.env.PORT ?? "5173";
 
 const port = Number(rawPort);
 
@@ -19,13 +24,7 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error(
-    "BASE_PATH environment variable is required but was not provided.",
-  );
-}
+const basePath = process.env.BASE_PATH ?? "/";
 
 /**
  * Adds Cache-Control and Last-Modified headers to discovery file responses
@@ -104,6 +103,8 @@ function publishedCacheHeadersPlugin(): Plugin {
   };
 }
 
+const overlayPlugin = await replitOverlay();
+
 export default defineConfig({
   base: basePath,
   define: {
@@ -117,7 +118,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss({ optimize: false }),
-    runtimeErrorOverlay(),
+    ...(overlayPlugin ? [overlayPlugin] : []),
     discoveryHeadersPlugin(),
     publishedCacheHeadersPlugin(),
     ...(process.env.NODE_ENV !== "production" &&
