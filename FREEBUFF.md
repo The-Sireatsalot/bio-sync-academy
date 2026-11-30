@@ -1,49 +1,54 @@
 # Running this on Freebuff
 
-Ten minutes from clone to a working app. Only **one** thing is strictly required: a PostgreSQL database.
-
-Live site for reference: <https://biosyncacademy.com>
-
----
+This project was built on Replit. It now runs off Replit with **one** required setting — a Postgres connection string — and nothing else.
 
 ## 1. Clone and install
 
 ```bash
 git clone https://github.com/The-Sireatsalot/bio-sync-academy.git
 cd bio-sync-academy
-npm i -g pnpm          # this repo is pnpm-only; npm install is blocked on purpose
+npm i -g pnpm
 pnpm install
 ```
 
-`pnpm install` takes about a minute and needs no configuration.
+Use **pnpm, not npm or yarn**. A `preinstall` guard in `package.json` deliberately fails the install otherwise. This is not a bug to work around.
 
-## 2. Give it a database
+## 2. Get a database
 
-Either point at a managed Postgres (Neon, Supabase, Railway, Render) and copy its connection string,
-or run one locally:
+The API will not start without PostgreSQL.
+
+- Managed is easiest: Neon, Supabase, or Railway — copy the connection string.
+- Locally, if you have Docker:
 
 ```bash
-docker run -d --name biosync-db -p 5432:5432 \
-  -e POSTGRES_PASSWORD=postgres postgres:16
+docker run -d --name biosync-pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:16
 ```
 
-## 3. Create `.env`
+Then create the schema once:
+
+```bash
+pnpm db:push
+```
+
+## 3. Set environment variables
 
 ```bash
 cp .env.example .env
 ```
 
-Then set **`DATABASE_URL`** and nothing else is mandatory:
+Only `DATABASE_URL` is required:
 
-```ini
+```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/biosync
 ```
 
-Create the tables once:
+Everything else is optional and degrades gracefully:
 
-```bash
-pnpm db:push
-```
+- No AI key → MAIA and pathway generation won't answer; the site still loads.
+- No Stripe key → pricing pages render; checkout won't work.
+- No `CLERK_PUBLISHABLE_KEY` → a "Dev Login" button appears instead of real auth.
+
+`PORT` and `BASE_PATH` are no longer required — they default to `8080` (API), `5173` (web) and `/`.
 
 ## 4. Run it
 
@@ -51,69 +56,38 @@ pnpm db:push
 pnpm dev
 ```
 
-That launches the API on `:8080` and the web app on `:5173`. Open <http://localhost:5173>.
+That launches the API and the web app together (via `scripts/dev-freebuff.sh`). Open <http://localhost:5173>.
 
-Prefer separate terminals?
+Run them separately if you prefer:
 
 ```bash
 pnpm dev:api    # API on :8080
-pnpm dev:web    # web app on :5173
+pnpm dev:web    # web on :5173
 ```
 
-`PORT`, `BASE_PATH`, and every other variable now have working defaults, so the two commands above
-run without any environment setup beyond the database.
-
-## What runs without extra keys
-
-- **No AI key** — the site, question bank, and navigation all work. MAIA chat and AI pathway
-  generation will not answer; they need `AI_INTEGRATIONS_OPENAI_API_KEY` and
-  `AI_INTEGRATIONS_OPENAI_BASE_URL` (any OpenAI-compatible endpoint works).
-- **No Clerk key** — a "Dev Login" button appears instead of real sign-in. Expected locally.
-- **No Stripe key** — the pricing page renders; checkout and billing pages do not.
-- **Video** — `public/videos/pediatric-lecture.mp4` (195 MB) is not in the repo because GitHub
-  refuses files that large. The Pediatrics page renders without it; drop a file at that path
-  locally if you want the lecture to play.
-
-## Troubleshooting
+## Common failures
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `DATABASE_URL must be set` | No database configured | Set `DATABASE_URL` in `.env` |
-| `relation "..." does not exist` | Tables never created | Run `pnpm db:push` |
-| `Use pnpm instead` on install | The preinstall guard blocks npm/yarn | Use `pnpm` |
-| Port already in use | Something else on 8080/5173 | `PORT=8090 pnpm dev:api`, `pnpm dev:web -- --port 5174` |
-| Dev Login button appears | `CLERK_PUBLISHABLE_KEY` unset | Expected in local dev |
-| MAIA returns an error | No AI credentials | Set the two `AI_INTEGRATIONS_OPENAI_*` variables |
+| `Use pnpm instead` on install | `preinstall` guard | Install with pnpm |
+| `DATABASE_URL must be set` | No database configured | Set `DATABASE_URL`, then `pnpm db:push` |
+| Tables missing / 500s on API | Schema never pushed | `pnpm db:push` |
+| "Dev Login" instead of real sign-in | Clerk key unset | Expected in dev; set `CLERK_PUBLISHABLE_KEY` for real auth |
+| Freebuff "read-only filesystem" | It expects `PORT` to be provided by the platform | The app now defaults `PORT`; if your host injects its own, honour it |
 
-## Deploying
+## Production build
 
 ```bash
 pnpm build
 ```
 
-Static assets land in `artifacts/bio-sync-academy/dist/public`; the API bundle is
-`artifacts/api-server/dist/index.mjs`. Any Node host with Postgres works — set `PORT` in the host's
-environment and it will bind to it.
+- Web assets → `artifacts/bio-sync-academy/dist/public`
+- API bundle → `artifacts/api-server/dist/index.mjs`
 
-## Where to read the code
+Run the API with `pnpm start`. Any Node host with Postgres works; point a static host at the web output and proxy `/api` to the API.
 
-| Path | What it is |
-|---|---|
-| `artifacts/bio-sync-academy` | React + Vite frontend (pages, components, hooks) |
-| `artifacts/api-server` | Express 5 API (routes, Stripe, auth, question bank I/O) |
-| `lib/db` | Drizzle schema and connection |
-| `lib/api-spec`, `lib/api-zod`, `lib/api-client` | Shared OpenAPI contract + generated types |
-| `scripts` | One-off jobs (seed products, generate question bank) |
-| `docs`, `replit.md` | Architecture notes and feature inventory |
+## Known gaps
 
-## Notes for whoever picks this up on Freebuff
-
-This project started life on Replit. Anything tied to Replit is now optional:
-
-- **Stripe** reads `REPLIT_CONNECTORS_HOSTNAME`, but falls straight through to `STRIPE_SECRET_KEY`
-  and `STRIPE_WEBHOOK_SECRET` when that is absent. Set those two and billing works here.
-- **Email** (invoice credit audit, model orders) uses `@replit/connectors-sdk`. Those are admin-only
-  paths; everything else works without them. If you need that email, swap it for a normal SMTP or
-  API-key sender in `artifacts/api-server/src/lib/`.
-- **Vite plugins** (`@replit/vite-plugin-*`) are loaded if installed and skipped if not.
-- **`.replit` / `replit.md`** are leftovers documenting the original layout; nothing depends on them.
+- `artifacts/bio-sync-academy/public/videos/pediatric-lecture.mp4` is **not** in the repo — it is 195 MB, over GitHub's limit. Add it locally if you need the Pediatrics video.
+- Stripe credentials fall back to plain `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` env vars outside Replit. Replit's connector proxy is only used when its env vars are present.
+- Email features use Replit's connector SDK and simply no-op outside Replit unless you wire your own provider.

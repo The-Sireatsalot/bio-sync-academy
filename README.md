@@ -8,14 +8,15 @@ Nursing education platform — NCLEX question bank, AI study pathways, clinical 
 
 ## ⚠️ Read this first if you're picking this up on Freebuff (or anywhere other than Replit)
 
-This project was originally built and hosted on Replit. It **runs fine off Replit**, but a handful of things were wired to Replit's environment. The short version:
+This project was originally built and hosted on Replit. It now runs anywhere with **one** required setting: `DATABASE_URL`.
 
-- The dev servers **crash on start unless `PORT` and `BASE_PATH` are set.** This is the #1 thing that will stop you.
-- Replit-specific npm packages (`@replit/*`, `stripe-replit-sync`) are in the dependency graph.
-- Replit's built-in connector features (Stripe credentials, email) silently fall through to plain environment variables — set those and you're fine.
-- The app expects **PostgreSQL** and will refuse to start without `DATABASE_URL`.
+- **`PORT` and `BASE_PATH` are optional** and default to `8080`, `5173` and `/`.
+- **PostgreSQL is required.** The API refuses to start without `DATABASE_URL`; run `pnpm db:push` once to create the schema.
+- Install with **pnpm** — a guard in `package.json` rejects npm and yarn.
+- Replit-specific packages (`@replit/*`, `stripe-replit-sync`) stay in the tree but are loaded lazily and skipped off Replit.
+- Stripe falls back to plain `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` environment variables.
 
-Everything you need is in the **Environment variables** and **Known Replit couplings** sections below.
+Full walkthrough: **[FREEBUFF.md](FREEBUFF.md)**.
 
 ---
 
@@ -52,16 +53,16 @@ docs/                  Architecture + provider notes
 # 1. Install (pnpm only — there's a preinstall guard that refuses npm/yarn)
 pnpm install
 
-# 2. Start Postgres, then point DATABASE_URL at it
+# 2. Start Postgres, then point DATABASE_URL at it (the only required variable)
 export DATABASE_URL="postgresql://user:pass@localhost:5432/biosync"
-pnpm --filter @workspace/db run push      # create the schema
+pnpm run db:push                          # create the schema
 
-# 3. API — needs PORT (this is the API's port, e.g. 8080)
-PORT=8080 pnpm --filter @workspace/api-server run dev
-
-# 4. Frontend — needs its own PORT and BASE_PATH
-PORT=5173 BASE_PATH=/ pnpm --filter @workspace/bio-sync-academy run dev
+# 3. Both servers at once (API :8080, web :5173)
+pnpm run dev
 ```
+
+Run them separately if you prefer: `pnpm run dev:api` and `pnpm run dev:web`.
+Neither needs `PORT` or `BASE_PATH`; they default to 8080/5173 and `/`.
 
 Other useful commands:
 
@@ -77,11 +78,13 @@ pnpm --filter @workspace/api-spec run codegen       # regenerate API hooks + Zod
 
 ### Required to boot
 
+Only `DATABASE_URL`. `PORT` and `BASE_PATH` are optional and default sensibly.
+
 | Variable | Notes |
 |---|---|
-| `PORT` | **Required.** The server throws at startup without it. Set one per process. |
-| `BASE_PATH` | **Required by the frontend Vite config.** Use `/` for a root deployment. |
-| `DATABASE_URL` | PostgreSQL connection string. The API won't start without it. |
+| `DATABASE_URL` | **The only required variable.** PostgreSQL connection string; the API exits without it. |
+| `PORT` | Optional. API defaults to `8080`, web dev server to `5173`. Set explicitly if your host assigns one. |
+| `BASE_PATH` | Optional. Defaults to `/`. Set it only for a sub-path deployment. |
 | `SESSION_SECRET` | Used by `express-session`. Set it to anything random in dev. |
 | `NODE_ENV` | `development` locally, `production` when deployed. |
 
@@ -118,7 +121,7 @@ These are safe to leave alone — they degrade gracefully — but you should kno
 
 1. **`@replit/connectors-sdk`** — the API uses it for outgoing email (invoice audits, model order notifications). In `src/lib/modelInquiryEmail.ts` it's imported lazily and wrapped in a try/catch, so missing it just skips email.
 2. **`stripe-replit-sync`** — keeps a local mirror of Stripe state. Falls back to `STRIPE_SECRET_KEY`.
-3. **`@replit/vite-plugin-*` (cartographer, dev-banner, runtime-error-modal)** — dev-only Vite plugins. They're in the workspace `catalog:` and referenced by `vite.config.ts`, so `pnpm install` pulls them. If they cause trouble on a fresh host, they only affect the dev server, not the production build.
+3. **`@replit/vite-plugin-*` (cartographer, dev-banner, runtime-error-modal)** — dev-only Vite plugins. The runtime-error overlay is imported lazily and only when `REPL_ID` is set, so a build off Replit works even if the package is missing. Cartographer and the dev banner are likewise guarded behind `REPL_ID`.
 4. **`REPLIT_CONNECTORS_HOSTNAME` / `REPL_IDENTITY` / `WEB_REPL_RENEWAL`** — the old connector auth path. Unset on a new host, so the code skips straight to env vars.
 5. **`.replit` / `.replitignore`** — Replit's own deploy config. Kept for history; ignore them.
 
