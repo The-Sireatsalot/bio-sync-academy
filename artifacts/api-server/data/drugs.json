@@ -1,0 +1,445 @@
+[
+  {
+    "id": "drug-001",
+    "genericName": "metoprolol",
+    "brandName": "Lopressor, Toprol-XL",
+    "drugClass": "Beta-1 selective adrenergic blocker",
+    "category": "cardiovascular",
+    "indications": ["Hypertension", "Angina pectoris", "Heart failure", "Post-MI prophylaxis"],
+    "mechanism": "Selectively blocks beta-1 adrenergic receptors in the heart, reducing heart rate, contractility, and blood pressure",
+    "nursingConsiderations": [
+      "Assess apical pulse for 1 full minute before administration; hold if < 60 bpm",
+      "Monitor blood pressure before and after administration",
+      "Do not discontinue abruptly — taper dose over 1-2 weeks",
+      "Assess for signs and symptoms of heart failure",
+      "May mask signs of hypoglycemia in diabetic patients"
+    ],
+    "sideEffects": ["Bradycardia", "Hypotension", "Fatigue", "Dizziness", "Peripheral vasoconstriction", "Bronchospasm (at higher doses)"],
+    "contraindications": ["Cardiogenic shock", "Bradycardia (HR < 60)", "Second or third-degree AV block", "Decompensated heart failure", "Sick sinus syndrome"],
+    "patientEducation": [
+      "Never stop this medication suddenly",
+      "Change positions slowly to prevent dizziness",
+      "Report pulse < 60 or > 100 to provider",
+      "Avoid OTC cold medications containing decongestants"
+    ],
+    "mnemonic": "BEAT LESS: Beta-1 blocker, Every dose check pulse, Avoid abrupt stop, Taper slowly, Lower HR/BP, Educate patient, Side effects: fatigue/dizziness, Systolic check before giving"
+  },
+  {
+    "id": "drug-002",
+    "genericName": "lisinopril",
+    "brandName": "Prinivil, Zestril",
+    "drugClass": "ACE Inhibitor",
+    "category": "cardiovascular",
+    "indications": ["Hypertension", "Heart failure", "Post-MI management"],
+    "mechanism": "Inhibits ACE, preventing conversion of Angiotensin I to Angiotensin II (a potent vasoconstrictor) and decreasing aldosterone secretion",
+    "nursingConsiderations": [
+      "Monitor BP frequently, especially after first dose",
+      "Monitor serum potassium levels (risk of hyperkalemia)",
+      "Assess for dry, persistent cough",
+      "Assess for angioedema (swelling of face/lips/tongue)"
+    ],
+    "sideEffects": ["Dizziness", "Hypotension", "Cough", "Hyperkalemia", "Angioedema", "Fatigue"],
+    "contraindications": ["History of angioedema", "Pregnancy (teratogenic)", "Bilateral renal artery stenosis"],
+    "patientEducation": [
+      "Avoid salt substitutes containing potassium",
+      "Change positions slowly",
+      "Report any swelling of the face or tongue immediately"
+    ],
+    "mnemonic": "ACE-C: Angioedema, Cough, Electrolytes (Potassium up), Contraindicated in pregnancy"
+  },
+  {
+    "id": "drug-003",
+    "genericName": "atorvastatin",
+    "brandName": "Lipitor",
+    "drugClass": "HMG-CoA Reductase Inhibitor (Statin)",
+    "category": "cardiovascular",
+    "indications": ["Hypercholesterolemia", "Prevention of cardiovascular disease"],
+    "mechanism": "Inhibits HMG-CoA reductase, the rate-limiting enzyme in cholesterol synthesis in the liver",
+    "nursingConsiderations": [
+      "Monitor liver function tests (LFTs)",
+      "Assess for muscle pain or weakness (rhabdomyolysis)",
+      "Administer with or without food, but avoid grapefruit juice"
+    ],
+    "sideEffects": ["Abdominal pain", "Nausea", "Liver enzyme elevation", "Myalgia", "Arthralgia"],
+    "contraindications": ["Active liver disease", "Pregnancy", "Breastfeeding"],
+    "patientEducation": [
+      "Report unexplained muscle pain, tenderness, or weakness immediately",
+      "Maintain a low-cholesterol diet",
+      "Avoid grapefruit juice"
+    ],
+    "mnemonic": "STATIN: Sore muscles (report!), Toxicity (liver), Alcohol (avoid), Take at night (usually), Inhibit cholesterol, Not in pregnancy"
+  },
+  {
+    "id": "drug-004",
+    "genericName": "metformin",
+    "brandName": "Glucophage",
+    "drugClass": "Biguanide",
+    "category": "endocrine",
+    "indications": ["Type 2 Diabetes Mellitus", "Polycystic Ovary Syndrome (off-label)"],
+    "mechanism": "Decreases hepatic glucose production, decreases intestinal absorption of glucose, and improves insulin sensitivity",
+    "nursingConsiderations": [
+      "Monitor blood glucose and HbA1c",
+      "Assess renal function (CrCl > 30 required)",
+      "Hold 48 hours before and after IV contrast studies (risk of lactic acidosis)"
+    ],
+    "sideEffects": ["Diarrhea", "Nausea", "Vomiting", "Flatulence", "Lactic acidosis (rare but severe)", "Vitamin B12 deficiency"],
+    "contraindications": ["Severe renal impairment", "Metabolic acidosis", "Hypoxic states"],
+    "patientEducation": [
+      "Take with meals to reduce GI upset",
+      "Report symptoms of lactic acidosis: fatigue, weakness, hyperventilation",
+      "Explain the need to hold medication for imaging with contrast"
+    ],
+    "mnemonic": "MET: Monitor GI, Evaluation of renal function, Two days off for contrast"
+  },
+  {
+    "id": "drug-005",
+    "genericName": "warfarin",
+    "brandName": "Coumadin",
+    "drugClass": "Anticoagulant (Vitamin K Antagonist)",
+    "category": "hematologic",
+    "indications": ["Venous thromboembolism", "Atrial fibrillation (clot prevention)", "Prosthetic heart valves"],
+    "mechanism": "Inhibits Vitamin K epoxide reductase, depleting functional Vitamin K-dependent clotting factors (II, VII, IX, X)",
+    "nursingConsiderations": [
+      "Monitor INR (therapeutic range typically 2.0-3.0)",
+      "Assess for signs of bleeding (bruising, melena, hematuria)",
+      "Vitamin K is the antidote"
+    ],
+    "sideEffects": ["Bleeding", "Bruising", "Nausea", "Abdominal pain"],
+    "contraindications": ["Active bleeding", "Pregnancy", "Uncontrolled hypertension", "Severe liver/renal disease"],
+    "patientEducation": [
+      "Maintain consistent intake of green leafy vegetables (Vitamin K)",
+      "Avoid activities that increase risk of bleeding",
+      "Regular blood draws for INR monitoring are essential"
+    ],
+    "mnemonic": "CORA: Consistent Vit K, Observe for bleeding, Regular INR, Avoid injury"
+  },
+  {
+    "id": "drug-006",
+    "genericName": "furosemide",
+    "brandName": "Lasix",
+    "drugClass": "Loop Diuretic",
+    "category": "cardiovascular",
+    "indications": ["Edema (HF, renal disease, hepatic cirrhosis)", "Hypertension"],
+    "mechanism": "Inhibits reabsorption of sodium and chloride in the thick ascending limb of the Loop of Henle",
+    "nursingConsiderations": [
+      "Monitor serum potassium (risk of hypokalemia)",
+      "Monitor BP and daily weights",
+      "Monitor urinary output",
+      "Administer IV doses slowly (ototoxicity risk)"
+    ],
+    "sideEffects": ["Hypokalemia", "Hyponatremia", "Hypovolemia", "Ototoxicity", "Hypotension", "Increased urination"],
+    "contraindications": ["Anuria", "Hypersensitivity to sulfonamides (cross-sensitivity)"],
+    "patientEducation": [
+      "Eat potassium-rich foods (bananas, potatoes)",
+      "Change positions slowly",
+      "Take in the morning to prevent nocturia"
+    ],
+    "mnemonic": "SIX: S (Sodium down), I (Inhibit Loop), X (eXcrete water/K+)"
+  },
+  {
+    "id": "drug-007",
+    "genericName": "digoxin",
+    "brandName": "Lanoxin",
+    "drugClass": "Cardiac Glycoside",
+    "category": "cardiovascular",
+    "indications": ["Heart failure", "Atrial fibrillation"],
+    "mechanism": "Inhibits Na+/K+ ATPase pump, increasing intracellular calcium, leading to increased contractility (+ inotrope) and decreased heart rate (- chronotrope)",
+    "nursingConsiderations": [
+      "Assess apical pulse for 1 full minute; hold if < 60 bpm",
+      "Monitor digoxin levels (therapeutic: 0.5-2.0 ng/mL)",
+      "Monitor potassium (hypokalemia increases toxicity risk)",
+      "Assess for signs of toxicity: yellow/green halos, nausea, vomiting, bradycardia"
+    ],
+    "sideEffects": ["Bradycardia", "Nausea", "Vomiting", "Fatigue", "Visual disturbances"],
+    "contraindications": ["Ventricular fibrillation", "Ventricular tachycardia", "Second or third-degree heart block"],
+    "patientEducation": [
+      "How to take pulse before every dose",
+      "Do not skip doses or double up",
+      "Report vision changes or nausea immediately"
+    ],
+    "mnemonic": "DIG: Digitalis (slow/strong), Inotropic (+), G-halos (toxicity)"
+  },
+  {
+    "id": "drug-008",
+    "genericName": "amiodarone",
+    "brandName": "Pacerone, Cordarone",
+    "drugClass": "Class III Antiarrhythmic",
+    "category": "cardiovascular",
+    "indications": ["Ventricular arrhythmias", "Atrial fibrillation (off-label)"],
+    "mechanism": "Prolongs action potential duration and refractory period; inhibits adrenergic stimulation",
+    "nursingConsiderations": [
+      "Monitor heart rate and BP",
+      "Assess for pulmonary toxicity (cough, dyspnea)",
+      "Assess for thyroid dysfunction and liver toxicity"
+    ],
+    "sideEffects": ["Pulmonary fibrosis", "Bradycardia", "Photosensitivity", "Blue-gray skin discoloration", "Hypothyroidism/Hyperthyroidism"],
+    "contraindications": ["Severe sinus node dysfunction", "Second or third-degree AV block", "Cardiogenic shock"],
+    "patientEducation": [
+      "Use sunscreen (photosensitivity)",
+      "Report new or worsening shortness of breath",
+      "Regular follow-ups for lung and thyroid function are required"
+    ],
+    "mnemonic": "AMI-O: Airway (pulmonary tox), Monitor HR, Iodine (thyroid), Ocular (corneal deposits)"
+  },
+  {
+    "id": "drug-009",
+    "genericName": "morphine",
+    "brandName": "MS Contin, Roxanol",
+    "drugClass": "Opioid Analgesic (Schedule II)",
+    "category": "neurologic",
+    "indications": ["Severe pain", "Pulmonary edema", "Pain associated with MI"],
+    "mechanism": "Binds to opiate receptors in the CNS, altering the perception of and response to painful stimuli while producing generalized CNS depression",
+    "nursingConsiderations": [
+      "Assess respiratory rate; hold if < 12",
+      "Monitor BP (hypotension risk)",
+      "Assess bowel function (constipation risk)",
+      "Naloxone is the antidote"
+    ],
+    "sideEffects": ["Respiratory depression", "Constipation", "Sedation", "Hypotension", "Pruritus", "Nausea"],
+    "contraindications": ["Significant respiratory depression", "Acute or severe bronchial asthma", "Paralytic ileus"],
+    "patientEducation": [
+      "Request pain medication before pain becomes severe",
+      "Avoid alcohol and other CNS depressants",
+      "Increase fiber and fluid intake to prevent constipation"
+    ],
+    "mnemonic": "MORPH: Myosis (pinpoint pupils), Out of it (sedation), Respiratory depression, Pneumonia (risk due to cough suppression), Hypotension"
+  },
+  {
+    "id": "drug-010",
+    "genericName": "ondansetron",
+    "brandName": "Zofran",
+    "drugClass": "5-HT3 Receptor Antagonist",
+    "category": "gastrointestinal",
+    "indications": ["Nausea and vomiting (chemotherapy, radiation, post-op)"],
+    "mechanism": "Blocks serotonin receptors in the chemoreceptor trigger zone (CTZ) and on vagal nerve terminals",
+    "nursingConsiderations": [
+      "Assess for nausea/vomiting",
+      "Monitor ECG for QT prolongation (especially in high doses or with other meds)"
+    ],
+    "sideEffects": ["Headache", "Constipation", "Diarrhea", "QT prolongation", "Dizziness"],
+    "contraindications": ["Hypersensitivity", "Concurrent use of apomorphine"],
+    "patientEducation": [
+      "Take as directed, usually before nauseating treatments",
+      "Report any palpitations or dizziness"
+    ],
+    "mnemonic": "ZOFRAN: Zero-vomiting, Often used in chemo, Feel for headache, Rhythm check (QT)"
+  },
+  {
+    "id": "drug-011",
+    "genericName": "heparin",
+    "brandName": "Hep-Lock",
+    "drugClass": "Anticoagulant (Indirect Thrombin Inhibitor)",
+    "category": "hematologic",
+    "indications": ["Prophylaxis and treatment of DVT/PE", "ACS management", "Anticoagulation for procedures"],
+    "mechanism": "Potentiates the action of antithrombin III, inactivating thrombin and factor Xa",
+    "nursingConsiderations": [
+      "Monitor aPTT for IV infusion",
+      "Monitor platelet count (risk of HIT)",
+      "Assess for bleeding",
+      "Protamine sulfate is the antidote"
+    ],
+    "sideEffects": ["Bleeding", "Heparin-induced thrombocytopenia (HIT)", "Anemia"],
+    "contraindications": ["Uncontrolled bleeding", "Severe thrombocytopenia", "History of HIT"],
+    "patientEducation": [
+      "Report any unusual bleeding or bruising",
+      "Soft toothbrush and electric razor use"
+    ],
+    "mnemonic": "H-A-P: Heparin, aPTT, Protamine (antidote)"
+  },
+  {
+    "id": "drug-012",
+    "genericName": "insulin-regular",
+    "brandName": "Humulin R, Novolin R",
+    "drugClass": "Short-acting Insulin",
+    "category": "endocrine",
+    "indications": ["Diabetes Mellitus", "Hyperkalemia", "Diabetic Ketoacidosis (DKA)"],
+    "mechanism": "Lowers blood glucose by stimulating peripheral glucose uptake and inhibiting hepatic glucose production",
+    "nursingConsiderations": [
+      "Onset 30-60 min, Peak 2-4 hours, Duration 5-8 hours",
+      "Assess for hypoglycemia (sweating, tachycardia, confusion)",
+      "Only insulin that can be given IV"
+    ],
+    "sideEffects": ["Hypoglycemia", "Hypokalemia", "Lipodystrophy", "Weight gain"],
+    "contraindications": ["Hypoglycemia"],
+    "patientEducation": [
+      "Rotate injection sites",
+      "Signs and treatment of hypoglycemia",
+      "Take 30 minutes before a meal"
+    ],
+    "mnemonic": "READY: Regular (short), Eat within 30, All sites rotate, Dextrose for low BG, Yes IV"
+  },
+  {
+    "id": "drug-013",
+    "genericName": "levothyroxine",
+    "brandName": "Synthroid, Levoxyl",
+    "drugClass": "Thyroid Hormone",
+    "category": "endocrine",
+    "indications": ["Hypothyroidism", "TSH suppression"],
+    "mechanism": "Synthetic form of thyroxine (T4), which is converted to T3 in the body",
+    "nursingConsiderations": [
+      "Administer on an empty stomach, 30-60 minutes before breakfast",
+      "Assess for signs of hyperthyroidism (over-replacement): tachycardia, insomnia, nervousness",
+      "Monitor TSH levels"
+    ],
+    "sideEffects": ["Insomnia", "Weight loss", "Tachycardia", "Heat intolerance", "Palpitations"],
+    "contraindications": ["Recent MI", "Thyrotoxicosis", "Uncorrected adrenal insufficiency"],
+    "patientEducation": [
+      "Take at the same time every morning on an empty stomach",
+      "Therapy is usually lifelong",
+      "Do not switch brands without consulting provider"
+    ],
+    "mnemonic": "SLO-MO: Synthesis of T4, Lifelong, On empty stomach, MO-re metabolism"
+  },
+  {
+    "id": "drug-014",
+    "genericName": "albuterol",
+    "brandName": "Proventil, Ventolin",
+    "drugClass": "Short-acting Beta-2 Agonist (SABA)",
+    "category": "respiratory",
+    "indications": ["Asthma", "COPD (bronchospasm relief)"],
+    "mechanism": "Selectively binds to beta-2 adrenergic receptors in bronchial smooth muscle, leading to bronchodilation",
+    "nursingConsiderations": [
+      "Assess breath sounds and vitals before and after",
+      "Monitor for tachycardia and tremors",
+      "Use as 'rescue' medication"
+    ],
+    "sideEffects": ["Tachycardia", "Palpitations", "Tremors", "Nervousness", "Paradoxical bronchospasm"],
+    "contraindications": ["Hypersensitivity"],
+    "patientEducation": [
+      "Correct use of MDI or nebulizer",
+      "Rinse mouth after use if using with a steroid",
+      "Carry at all times for emergencies"
+    ],
+    "mnemonic": "AL-B-U: Airway (fast), Beta-2, Up (HR/shaking)"
+  },
+  {
+    "id": "drug-015",
+    "genericName": "prednisone",
+    "brandName": "Deltasone",
+    "drugClass": "Corticosteroid",
+    "category": "immune",
+    "indications": ["Inflammatory conditions", "Autoimmune disorders", "Allergic reactions"],
+    "mechanism": "Suppresses inflammation and the normal immune response",
+    "nursingConsiderations": [
+      "Monitor blood glucose (can cause hyperglycemia)",
+      "Assess for infection (masks symptoms)",
+      "Do not stop abruptly (risk of adrenal crisis)",
+      "Monitor for weight gain and edema"
+    ],
+    "sideEffects": ["Hyperglycemia", "Weight gain", "Mood changes", "Osteoporosis", "Peptic ulcers", "Delayed wound healing"],
+    "contraindications": ["Active untreated infections", "Lactation"],
+    "patientEducation": [
+      "Take with food to minimize GI upset",
+      "Report signs of infection immediately",
+      "Avoid grapefruit juice"
+    ],
+    "mnemonic": "CORT: Check glucose, Observe for infection, Reduce dose slowly, Tummy (GI upset)"
+  },
+  {
+    "id": "drug-016",
+    "genericName": "vancomycin",
+    "brandName": "Vancocin",
+    "drugClass": "Glycopeptide Antibiotic",
+    "category": "infectious-disease",
+    "indications": ["MRSA", "C. difficile (oral)", "Severe infections"],
+    "mechanism": "Inhibits bacterial cell wall synthesis",
+    "nursingConsiderations": [
+      "Monitor trough levels (target 10-20 mcg/mL)",
+      "Monitor BUN/Creatinine (nephrotoxicity)",
+      "Infuse slowly (over at least 60 min) to prevent Red Man Syndrome",
+      "Assess for ototoxicity"
+    ],
+    "sideEffects": ["Nephrotoxicity", "Ototoxicity", "Red Man Syndrome (infusion reaction)", "Phlebitis"],
+    "contraindications": ["Hypersensitivity"],
+    "patientEducation": [
+      "Report any hearing loss or tinnitus",
+      "Complete the full course of treatment"
+    ],
+    "mnemonic": "VANCO: Vertigo (oto), Assess kidney (nephro), Note skin (Red Man), Check levels (trough), Over 60 mins"
+  },
+  {
+    "id": "drug-017",
+    "genericName": "ceftriaxone",
+    "brandName": "Rocephin",
+    "drugClass": "Third-generation Cephalosporin",
+    "category": "infectious-disease",
+    "indications": ["Pneumonia", "Meningitis", "Gonorrhea", "Sepsis"],
+    "mechanism": "Inhibits bacterial cell wall synthesis by binding to penicillin-binding proteins",
+    "nursingConsiderations": [
+      "Assess for penicillin allergy (cross-sensitivity)",
+      "Monitor bowel function (C. diff risk)"
+    ],
+    "sideEffects": ["Diarrhea", "Rash", "Pain at injection site", "Leukopenia"],
+    "contraindications": ["Hyperbilirubinemic neonates", "Hypersensitivity to cephalosporins"],
+    "patientEducation": [
+      "Report severe diarrhea",
+      "Complete full course"
+    ],
+    "mnemonic": "CEPH: Check allergy (PCN), Evaluate GI, Pain at site, High-gen (3rd)"
+  },
+  {
+    "id": "drug-018",
+    "genericName": "lorazepam",
+    "brandName": "Ativan",
+    "drugClass": "Benzodiazepine",
+    "category": "neurologic",
+    "indications": ["Anxiety", "Insomnia", "Status epilepticus", "Alcohol withdrawal"],
+    "mechanism": "Potentiates the inhibitory effect of GABA in the CNS",
+    "nursingConsiderations": [
+      "Assess respiratory rate and BP",
+      "Assess for sedation and fall risk",
+      "Flumazenil is the antidote"
+    ],
+    "sideEffects": ["Sedation", "Dizziness", "Respiratory depression", "Dependence"],
+    "contraindications": ["Acute narrow-angle glaucoma", "Severe respiratory depression", "Pregnancy"],
+    "patientEducation": [
+      "Avoid alcohol",
+      "Do not drive until response is known",
+      "Do not stop suddenly after long-term use"
+    ],
+    "mnemonic": "LAZE: Lower anxiety, Antidote (flumazenil), Zen (sedation), Easy breathing (watch RR)"
+  },
+  {
+    "id": "drug-019",
+    "genericName": "haloperidol",
+    "brandName": "Haldol",
+    "drugClass": "Typical Antipsychotic",
+    "category": "mental-health",
+    "indications": ["Schizophrenia", "Acute psychosis", "Tourette's disorder"],
+    "mechanism": "Blocks dopamine D2 receptors in the brain",
+    "nursingConsiderations": [
+      "Assess for Extrapyramidal Symptoms (EPS)",
+      "Assess for Neuroleptic Malignant Syndrome (NMS): high fever, rigidity",
+      "Monitor QT interval"
+    ],
+    "sideEffects": ["Dystonia", "Akathisia", "Parkinsonism", "Tardive dyskinesia", "QT prolongation", "NMS"],
+    "contraindications": ["Parkinson's disease", "Severe CNS depression", "Coma"],
+    "patientEducation": [
+      "Report any abnormal muscle movements",
+      "Avoid overheating (impaired thermoregulation)"
+    ],
+    "mnemonic": "HAL-DOL: High fever (NMS), Abnormal movements (EPS), Lower dopamine"
+  },
+  {
+    "id": "drug-020",
+    "genericName": "potassium-chloride",
+    "brandName": "K-Tab, K-Dur",
+    "drugClass": "Electrolyte Supplement",
+    "category": "electrolytes",
+    "indications": ["Treatment/prevention of hypokalemia"],
+    "mechanism": "Principal intracellular cation, essential for nerve conduction and muscle contraction",
+    "nursingConsiderations": [
+      "NEVER give IV push (causes cardiac arrest)",
+      "Maximum IV rate usually 10 mEq/hr",
+      "Monitor serum potassium levels",
+      "Monitor ECG for changes"
+    ],
+    "sideEffects": ["Nausea", "Vomiting", "Hyperkalemia", "Abdominal pain", "Arrhythmias"],
+    "contraindications": ["Hyperkalemia", "Severe renal impairment", "Untreated Addison's disease"],
+    "patientEducation": [
+      "Take oral tablets with food and full glass of water",
+      "Do not crush or chew extended-release tablets"
+    ],
+    "mnemonic": "K-RULES: Kill (if IV push), Rate (slow), Urine (check output), Levels (check K), EKG monitor, Stomach (take with food)"
+  }
+]

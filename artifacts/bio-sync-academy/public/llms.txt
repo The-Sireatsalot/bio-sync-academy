@@ -1,0 +1,38 @@
+# Bio-Sync Academy
+
+> An AI-powered nursing education platform that helps nursing students pass the NCLEX and build clinical competence through adaptive practice, intelligent tutoring, and structured study pathways.
+
+Bio-Sync Academy combines a 270-question NCLEX adaptive question bank, Duolingo-style study courses, an AI tutor (MAIA), drug reference tools, medication calculation practice, clinical calculators, spaced-repetition flashcard decks, and a community hub into a single platform for nursing students at all stages.
+
+## Key Sections
+
+- [Home](https://biosyncacademy.com/): Platform overview, feature highlights, and sign-up entry point.
+- [NCLEX Practice](https://biosyncacademy.com/nclex): Adaptive 270-question NCLEX bank with category/difficulty filters, rationale explanations, and Next-Generation NCLEX (NGN) question types (bow-tie, extended drag-and-drop, matrix). Free and unlimited for all users.
+- [MAIA AI Tutor](https://biosyncacademy.com/maia): On-demand AI nursing tutor available across the platform. Supports General Mode (open Q&A) and Study Mode (grounded in uploaded course materials via RAG). Daily limits vary by subscription tier.
+- [Study Pathways / Learn](https://biosyncacademy.com/learn): Structured nursing courses covering cardiovascular pharmacology, therapeutic communication, med-surg fundamentals, and more. Each pathway contains lessons, embedded quizzes, and AI-generated review decks.
+- [Med Math Practice](https://biosyncacademy.com/medmathquestions): Adaptive medication calculation practice with weight-based dosing, unit conversions, IV drip rates, and more. Per-category difficulty adjustment and mastery tracking.
+- [Clinical Tools](https://biosyncacademy.com/clinical): Drug-drug interaction checker (powered by the FDA Drug Label API), weight-based dosing calculator, and clinical scenario generator for practice readiness.
+- [Drug Cards](https://biosyncacademy.com/drugs): Quick-reference drug information cards sourced from the FDA Drug Label database, with real-time search and deduplication.
+- [Knowledge Web](https://biosyncacademy.com/knowledge-web): Interactive graph showing relationships between nursing concepts, medications, body systems, and clinical conditions.
+- [Discovery Hub](https://biosyncacademy.com/discovery): Browse and rate community-generated study pathways. Filter by subject, difficulty, and rating.
+- [Community](https://biosyncacademy.com/community): Forums, student teams/cohorts, and peer discussion boards for nursing students and educators.
+- [Marketplace](https://biosyncacademy.com/marketplace): Curated premium study packs and educator-published resources.
+- [Blog](https://biosyncacademy.com/blog): Articles on NCLEX strategy, nursing school tips, AI in nursing education, and clinical practice guidance.
+- [Pricing](https://biosyncacademy.com/pricing): Free, Pro ($29.99/mo), Pro Plus ($59.99/mo), and Max ($79.99/mo) plans with detailed tier comparisons.
+- [Models](https://biosyncacademy.com/models): Public educational anatomical models for schools, clinics and practices. Request a quote by email; orders use an organization's purchase order or written acceptance and are invoiced off-site. For learning only; not for clinical use.
+- [Affiliate Program](https://biosyncacademy.com/affiliate): Revenue-sharing program for nursing educators, influencers, and student organizations.
+
+## About the Platform
+
+Bio-Sync Academy is built for pre-licensure nursing students preparing for the NCLEX-RN or NCLEX-PN, as well as practicing nurses seeking continuing education. The platform uses Clerk for authentication — students must create a free account to access NCLEX practice, MAIA AI Tutor, Study Pathways, and Med Math. The platform's AI features are powered by large language models grounded in clinical and pharmacological content. All NCLEX questions are written to NCSBN Next-Generation standards and cover the full range of nursing content areas (safe and effective care, health promotion, psychosocial integrity, physiological integrity).
+
+## Agent Discovery
+
+- API catalog: https://biosyncacademy.com/.well-known/api-catalog
+- Changelog feed: https://biosyncacademy.com/.well-known/changelog.json
+- Last updated: 2025-07-01
+
+## Preferred Canonical Domain
+
+All public content is available under:
+https://biosyncacademy.com/

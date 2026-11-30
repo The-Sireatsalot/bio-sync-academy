@@ -1,0 +1,433 @@
+[
+  {
+    "id": "vascular-access",
+    "category": "vascular-access",
+    "title": "Vascular Access",
+    "icon": "syringe",
+    "procedures": [
+      {
+        "id": "proc-peripheral-iv",
+        "title": "Peripheral IV Insertion",
+        "steps": [
+          "Verify provider order and gather supplies (appropriate gauge catheter, tourniquet, chlorhexidine swab, transparent dressing, flush syringe)",
+          "Explain procedure to patient and obtain consent",
+          "Perform hand hygiene and apply clean gloves",
+          "Apply tourniquet 4-6 inches above intended site",
+          "Select vein — prefer forearm or antecubital; avoid hands if possible",
+          "Clean site with chlorhexidine or alcohol swab using circular motion for 30 seconds; allow to dry",
+          "Stabilize vein by anchoring skin distal to insertion site",
+          "Insert catheter bevel-up at 15-30 degree angle",
+          "Observe for blood flashback in the chamber",
+          "Advance the catheter into the vein while withdrawing the needle",
+          "Release tourniquet; remove needle and dispose in sharps container",
+          "Attach extension set or cap; flush with 3-5 mL normal saline",
+          "Secure with transparent semipermeable membrane dressing",
+          "Label site with date, time, gauge, and nurse initials",
+          "Document in electronic health record"
+        ],
+        "keyPoints": [
+          "Use smallest gauge catheter that meets clinical need (18G for blood products, 20-22G for routine IV)",
+          "Avoid areas with valves, bruising, phlebitis, or previous infiltration",
+          "Site must be changed every 72-96 hours per facility policy",
+          "Never re-introduce the needle into the catheter — creates shear risk"
+        ],
+        "complications": ["Phlebitis (redness, warmth, pain along vein)", "Infiltration (swelling, coolness at site)", "Hematoma", "Infection/sepsis", "Air embolism (rare)"]
+      },
+      {
+        "id": "proc-iv-removal",
+        "title": "Peripheral IV Removal",
+        "steps": [
+          "Perform hand hygiene and apply gloves",
+          "Carefully peel back transparent dressing toward the insertion site",
+          "Place clean gauze over the site (do not apply pressure yet)",
+          "Withdraw catheter in a slow, steady motion parallel to the skin",
+          "Apply firm pressure with gauze for at least 2-3 minutes (longer if on anticoagulants)",
+          "Inspect catheter tip to ensure it is intact",
+          "Secure gauze with tape",
+          "Document removal, site condition, and integrity of catheter"
+        ],
+        "keyPoints": [
+          "Apply pressure until hemostasis is achieved",
+          "Check catheter tip integrity to rule out embolus"
+        ],
+        "complications": ["Bleeding", "Hematoma", "Catheter embolism"]
+      }
+    ]
+  },
+  {
+    "id": "airway-management",
+    "category": "airway-management",
+    "title": "Airway Management",
+    "icon": "wind",
+    "procedures": [
+      {
+        "id": "proc-nasopharyngeal-suction",
+        "title": "Nasopharyngeal Suctioning",
+        "steps": [
+          "Assess respiratory status and need for suctioning (audible secretions, crackles)",
+          "Explain procedure (may cause coughing/brief shortness of breath)",
+          "Position patient in semi-Fowler's or high-Fowler's",
+          "Set suction to appropriate pressure (80-120 mmHg for adults)",
+          "Perform hand hygiene and apply sterile gloves",
+          "Lubricate catheter with water-soluble lubricant",
+          "Insert catheter into naris during inhalation, without applying suction",
+          "Advance to the back of the throat",
+          "Apply intermittent suction while rotating and withdrawing the catheter (max 10-15 seconds)",
+          "Allow patient to recover and hyperoxygenate if needed between passes",
+          "Rinse catheter and tubing",
+          "Reassess respiratory status"
+        ],
+        "keyPoints": [
+          "Do not suction for more than 15 seconds",
+          "Always hyperoxygenate before and after if patient is on O2",
+          "Stop if heart rate drops significantly or SpO2 falls"
+        ],
+        "complications": ["Hypoxia", "Bradycardia (vagal stimulation)", "Trauma to mucosa", "Infection"]
+      },
+      {
+        "id": "proc-trach-care",
+        "title": "Tracheostomy Care",
+        "steps": [
+          "Gather supplies (trach care kit, sterile water/saline, replacement ties)",
+          "Perform hand hygiene and apply clean gloves, then sterile gloves for internal parts",
+          "Suction the tracheostomy before starting care if needed",
+          "Remove and discard old trach dressing",
+          "Unlock and remove inner cannula; soak in sterile saline/peroxide if indicated",
+          "Clean inner cannula with brush and rinse with sterile saline; reinsert and lock",
+          "Clean around the stoma using sterile applicators dipped in saline; pat dry",
+          "Apply new sterile precut trach dressing",
+          "Secure new ties before removing old ones (two-person technique preferred)"
+        ],
+        "keyPoints": [
+          "Always keep a spare trach tube of the same size and one size smaller at bedside",
+          "Ensure ties are snug but allow one finger to fit underneath"
+        ],
+        "complications": ["Decannulation", "Infection", "Skin breakdown"]
+      }
+    ]
+  },
+  {
+    "id": "wound-management",
+    "category": "wound-management",
+    "title": "Wound Management",
+    "icon": "bandage",
+    "procedures": [
+      {
+        "id": "proc-sterile-dressing-change",
+        "title": "Sterile Dressing Change",
+        "steps": [
+          "Verify order and assess wound history",
+          "Perform hand hygiene and apply clean gloves",
+          "Remove old dressing; assess drainage (amount, color, odor)",
+          "Discard old dressing and gloves; perform hand hygiene",
+          "Open sterile dressing kit using aseptic technique",
+          "Apply sterile gloves",
+          "Clean wound from least contaminated (the wound) to most contaminated (surrounding skin)",
+          "Apply new sterile dressing (e.g., gauze, transparent film)",
+          "Label dressing with date, time, and initials"
+        ],
+        "keyPoints": [
+          "Maintain sterile field at all times",
+          "Never reach across the sterile field"
+        ],
+        "complications": ["Infection", "Dehiscence", "Evisceration"]
+      },
+      {
+        "id": "proc-wound-irrigation",
+        "title": "Wound Irrigation",
+        "steps": [
+          "Apply PPE (gloves, gown, mask, eye protection)",
+          "Fill syringe with ordered irrigation solution (usually normal saline)",
+          "Hold syringe 1 inch above wound",
+          "Irrigate from clean to dirty areas with steady pressure (4-15 psi)",
+          "Continue until solution runs clear",
+          "Dry surrounding skin and apply new dressing"
+        ],
+        "keyPoints": [
+          "Avoid splashing to prevent spread of contaminants"
+        ],
+        "complications": ["Tissue damage (if pressure too high)", "Infection"]
+      }
+    ]
+  },
+  {
+    "id": "medication-administration",
+    "category": "med-admin",
+    "title": "Medication Administration",
+    "icon": "pill",
+    "procedures": [
+      {
+        "id": "proc-im-injection",
+        "title": "Intramuscular (IM) Injection",
+        "steps": [
+          "Verify the 6 rights of medication administration",
+          "Select appropriate site (Deltoid, Vastus Lateralis, Ventrogluteal)",
+          "Clean site with alcohol in a circular motion",
+          "Use Z-track method (pull skin laterally)",
+          "Insert needle at 90-degree angle",
+          "Inject medication steadily",
+          "Withdraw needle and release skin",
+          "Apply gentle pressure (do not massage)"
+        ],
+        "keyPoints": [
+          "Ventrogluteal is the preferred site for adults",
+          "Use Z-track to prevent medication leakage into subcutaneous tissue"
+        ],
+        "complications": ["Pain", "Abscess", "Nerve damage"]
+      },
+      {
+        "id": "proc-ngt-meds",
+        "title": "Medication via NG Tube",
+        "steps": [
+          "Verify tube placement (pH check or X-ray)",
+          "Crush tablets into fine powder and dissolve in warm water (if allowed)",
+          "Flush tube with 30 mL water",
+          "Administer medication by gravity",
+          "Flush with 15-30 mL water between each med",
+          "Final flush with 30-60 mL water",
+          "Keep HOB elevated for at least 30-60 mins"
+        ],
+        "keyPoints": [
+          "Never crush enteric-coated or extended-release meds",
+          "Always verify placement before any administration"
+        ],
+        "complications": ["Tube clogging", "Aspiration"]
+      }
+    ]
+  },
+  {
+    "id": "specimen-collection",
+    "category": "specimen",
+    "title": "Specimen Collection",
+    "icon": "test-tube",
+    "procedures": [
+      {
+        "id": "proc-midstream-urine",
+        "title": "Midstream (Clean-Catch) Urine",
+        "steps": [
+          "Provide patient with sterile cup and wipes",
+          "Instruct patient to clean perineal area (front to back for females)",
+          "Start voiding into toilet",
+          "Place cup into stream to collect mid-portion",
+          "Remove cup and finish voiding",
+          "Secure lid and label immediately"
+        ],
+        "keyPoints": [
+          "Initial stream flushes out urethral contaminants"
+        ],
+        "complications": ["Contamination (leading to false results)"]
+      },
+      {
+        "id": "proc-blood-culture",
+        "title": "Blood Culture Collection",
+        "steps": [
+          "Identify two different peripheral sites",
+          "Clean sites with chlorhexidine for 30 seconds; let dry",
+          "Draw 10-20 mL of blood per set",
+          "Inoculate aerobic bottle first, then anaerobic",
+          "Label bottles with site and time"
+        ],
+        "keyPoints": [
+          "Strict aseptic technique is required to prevent false positives"
+        ],
+        "complications": ["Hematoma", "Infection"]
+      }
+    ]
+  },
+  {
+    "id": "infection-control",
+    "category": "infection-control",
+    "title": "Infection Control",
+    "icon": "shield-check",
+    "procedures": [
+      {
+        "id": "proc-handwashing",
+        "title": "Hand Hygiene (Soap & Water)",
+        "steps": [
+          "Wet hands with warm water",
+          "Apply soap and rub hands together vigorously for at least 20 seconds",
+          "Scrub between fingers, under nails, and up to wrists",
+          "Rinse hands thoroughly with water",
+          "Dry hands with a paper towel",
+          "Use the paper towel to turn off the faucet"
+        ],
+        "keyPoints": [
+          "Essential before and after patient contact",
+          "Mandatory if hands are visibly soiled or C. diff is suspected"
+        ],
+        "complications": ["Skin irritation/dryness"]
+      },
+      {
+        "id": "proc-ppe-donning",
+        "title": "Donning and Doffing PPE",
+        "steps": [
+          "Donning: Gown -> Mask/Respirator -> Goggles/Shield -> Gloves",
+          "Doffing: Gloves -> Goggles -> Gown -> Mask",
+          "Perform hand hygiene immediately after doffing"
+        ],
+        "keyPoints": [
+          "Order matters to prevent self-contamination"
+        ],
+        "complications": ["Self-contamination"]
+      }
+    ]
+  },
+  {
+    "id": "cardiac-monitoring",
+    "category": "cardiac",
+    "title": "Cardiac Monitoring",
+    "icon": "activity",
+    "procedures": [
+      {
+        "id": "proc-12-lead-ekg",
+        "title": "12-Lead EKG Placement",
+        "steps": [
+          "Ensure patient is supine and relaxed",
+          "Clean skin sites (shave if necessary)",
+          "Place limb leads (RA, LA, RL, LL)",
+          "Place precordial leads (V1-V6) at specific anatomical landmarks",
+          "Instruct patient to lie still and not talk during recording"
+        ],
+        "keyPoints": [
+          "Accurate lead placement is critical for diagnosis"
+        ],
+        "complications": ["Incorrect interpretation due to lead reversal"]
+      },
+      {
+        "id": "proc-telemetry",
+        "title": "Telemetry Initiation",
+        "steps": [
+          "Identify patient and explain the need for monitoring",
+          "Apply electrodes (typically 3 or 5 lead set)",
+          "Ensure transmitter has fresh batteries",
+          "Verify clear signal at the central station"
+        ],
+        "keyPoints": [
+          "Change electrodes every 24-48 hours to prevent skin irritation"
+        ],
+        "complications": ["Skin irritation", "False alarms"]
+      }
+    ]
+  },
+  {
+    "id": "respiratory-care",
+    "category": "respiratory",
+    "title": "Respiratory Care",
+    "icon": "lungs",
+    "procedures": [
+      {
+        "id": "proc-incentive-spirometry",
+        "title": "Incentive Spirometry",
+        "steps": [
+          "Position patient upright",
+          "Instruct patient to exhale normally",
+          "Place mouthpiece in mouth and seal lips",
+          "Inhale slowly and deeply to raise the ball/piston",
+          "Hold breath for 3-5 seconds",
+          "Exhale and cough",
+          "Repeat 10 times every hour while awake"
+        ],
+        "keyPoints": [
+          "Prevents atelectasis in post-op patients"
+        ],
+        "complications": ["Dizziness (hyperventilation)"]
+      },
+      {
+        "id": "proc-nebulizer",
+        "title": "Nebulizer Treatment",
+        "steps": [
+          "Assess baseline breath sounds and HR",
+          "Add medication to nebulizer cup",
+          "Connect to oxygen or air source (6-8 L/min)",
+          "Instruct patient to breathe deeply through the mouth",
+          "Continue until mist stops (approx 10-15 mins)",
+          "Reassess patient"
+        ],
+        "keyPoints": [
+          "Monitor for tachycardia if using albuterol"
+        ],
+        "complications": ["Tachycardia", "Tremors"]
+      }
+    ]
+  },
+  {
+    "id": "gi-access",
+    "category": "gi-access",
+    "title": "GI Access",
+    "icon": "utensils",
+    "procedures": [
+      {
+        "id": "proc-ngt-insertion",
+        "title": "NG Tube Insertion",
+        "steps": [
+          "Measure distance from tip of nose to earlobe to xiphoid process",
+          "Lubricate tip of tube",
+          "Insert through naris while patient tilts head back",
+          "Once tube reaches nasopharynx, have patient tilt head forward and sip water",
+          "Advance tube as patient swallows",
+          "Verify placement (pH test or gold-standard X-ray)",
+          "Secure to nose"
+        ],
+        "keyPoints": [
+          "Stop immediately if patient shows signs of respiratory distress"
+        ],
+        "complications": ["Malplacement (lung)", "Epistaxis", "Perforation"]
+      },
+      {
+        "id": "proc-ostomy-care",
+        "title": "Ostomy Pouching",
+        "steps": [
+          "Empty and remove old pouch",
+          "Clean stoma and peristomal skin with warm water",
+          "Measure stoma and cut opening in new wafer (1/8 inch larger than stoma)",
+          "Apply skin barrier",
+          "Press wafer onto skin and attach pouch",
+          "Ensure secure seal"
+        ],
+        "keyPoints": [
+          "Stoma should be beefy red and moist"
+        ],
+        "complications": ["Skin breakdown", "Stoma necrosis"]
+      }
+    ]
+  },
+  {
+    "id": "patient-assessment",
+    "category": "assessment",
+    "title": "Patient Assessment",
+    "icon": "clipboard-list",
+    "procedures": [
+      {
+        "id": "proc-head-to-toe",
+        "title": "Head-to-Toe Assessment",
+        "steps": [
+          "Neurological: Orientation, pupils, GCS",
+          "Respiratory: Breath sounds, SpO2, effort",
+          "Cardiovascular: Heart sounds, pulses, edema, CRT",
+          "GI/GU: Bowel sounds, abdomen palpation, urine output",
+          "Integumentary: Color, temp, turgor, lesions",
+          "Musculoskeletal: Strength, ROM"
+        ],
+        "keyPoints": [
+          "Be systematic and compare bilaterally"
+        ],
+        "complications": ["Missed clinical changes"]
+      },
+      {
+        "id": "proc-vital-signs",
+        "title": "Vital Signs Assessment",
+        "steps": [
+          "Temperature (Oral/Axillary/Tympanic)",
+          "Pulse (Radial/Apical for 1 min)",
+          "Respirations (Count for 30-60 secs)",
+          "Blood Pressure (Appropriate cuff size)",
+          "Pain (Scale 0-10)"
+        ],
+        "keyPoints": [
+          "Assess trends, not just single values"
+        ],
+        "complications": ["Incorrect readings due to technique"]
+      }
+    ]
+  }
+]

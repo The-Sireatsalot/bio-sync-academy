@@ -1,0 +1,965 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: affiliates
+    description: Affiliate & referral program
+  - name: models
+    description: Development-only model storefront checkout
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /referral/track:
+    get:
+      operationId: trackReferral
+      tags: [affiliates]
+      summary: Record a referral click
+      parameters:
+        - name: ref
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Click recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralTrackResult"
+        "404":
+          description: Invalid referral code
+
+  /affiliates/apply:
+    post:
+      operationId: applyAffiliate
+      tags: [affiliates]
+      summary: Submit an affiliate application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AffiliateApplyInput"
+      responses:
+        "200":
+          description: Application submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkId"
+        "409":
+          description: Email already applied
+
+  /affiliates/me:
+    get:
+      operationId: getAffiliateMe
+      tags: [affiliates]
+      summary: Get the current user's affiliate profile and stats
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Affiliate profile with stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AffiliateMeResult"
+        "401":
+          description: Unauthorized
+        "404":
+          description: No affiliate profile found
+
+  /affiliates/attribute:
+    post:
+      operationId: attributeAffiliate
+      tags: [affiliates]
+      summary: Record referral attribution for the signed-in user
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [referralCode]
+              properties:
+                referralCode:
+                  type: string
+      responses:
+        "200":
+          description: Attribution recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  attributed:
+                    type: boolean
+                  alreadyAttributed:
+                    type: boolean
+        "401":
+          description: Unauthorized
+
+  /affiliates:
+    get:
+      operationId: listAffiliates
+      tags: [affiliates]
+      summary: List all affiliates (admin only)
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of affiliates with stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  affiliates:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AffiliateWithStats"
+        "403":
+          description: Forbidden
+
+  /affiliates/{id}:
+    patch:
+      operationId: updateAffiliateStatus
+      tags: [affiliates]
+      summary: Update affiliate status (admin only)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [approved, rejected, pending]
+      responses:
+        "200":
+          description: Updated affiliate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  affiliate:
+                    $ref: "#/components/schemas/AffiliateRecord"
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+
+  /affiliates/{id}/commissions:
+    get:
+      operationId: getAffiliateCommissions
+      tags: [affiliates]
+      summary: Get paginated commission ledger for an affiliate (admin only)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Paginated commissions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  commissions:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CommissionRecord"
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  limit:
+                    type: integer
+         "403":
+           description: Forbidden
+
+  /files/upload-url:
+    post:
+      operationId: requestFileUploadUrl
+      tags: [files]
+      summary: Create a private direct-upload URL for a document
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, size, contentType]
+              properties:
+                name: { type: string }
+                size: { type: integer, minimum: 0 }
+                contentType: { type: string }
+      responses:
+        "200": { description: Signed upload URL and private object path }
+        "400": { description: Unsupported metadata }
+        "401": { description: Unauthorized }
+
+  /files/finalize:
+    post:
+      operationId: finalizeFileUpload
+      tags: [files]
+      summary: Finalize a direct upload and queue background ingestion
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [objectPath, name, size, contentType]
+              properties:
+                objectPath: { type: string }
+                name: { type: string }
+                size: { type: integer, minimum: 0 }
+                contentType: { type: string }
+      responses:
+        "201": { description: File record in processing state }
+        "409": { description: Upload incomplete or metadata mismatch }
+
+  /files/{id}/dependencies:
+    get:
+      operationId: getFileDependencies
+      tags: [files]
+      summary: Preview generated content linked to a file
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Explicit pathway and NCLEX dependencies }
+        "404": { description: File not found }
+
+  /files/{id}:
+    patch:
+      operationId: renameFile
+      tags: [files]
+      summary: Rename an owned library file
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Renamed file }
+    delete:
+      operationId: deleteFile
+      tags: [files]
+      summary: Delete a file with explicit dependent-content choices
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: File and selected dependent content deleted }
+
+  /files/{id}/download:
+    get:
+      operationId: downloadFile
+      tags: [files]
+      summary: Authenticated open/download for an owned file
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "302": { description: Short-lived signed download redirect }
+
+  /models/config:
+    get:
+      operationId: getModelShopConfig
+      tags: [models]
+      summary: Public model versions, prices and shipping policy
+      description: Returns only allowlisted public catalog data, without contacting Stripe or enabling production checkout.
+      responses:
+        "200":
+          description: Public model catalog
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelShopConfig"
+  /models/checkout:
+    post:
+      operationId: createModelCheckoutSession
+      tags: [models]
+      summary: Start development-only model checkout
+      description: Creates a development-only test Checkout Session with free US shipping after validating the displayed catalog and test Stripe Price.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelCheckoutInput"
+      responses:
+        "200":
+          description: Stripe Checkout Session URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelCheckoutSession"
+        "400":
+          description: Invalid model version
+        "404":
+          description: Development-only checkout is unavailable
+        "409":
+          description: Refresh the catalog because the displayed catalog or configured test Price does not match
+        "429":
+          description: Checkout rate limit reached
+        "503":
+          description: Test-mode Stripe checkout is not configured or unavailable
+
+  /models/webhook:
+    post:
+      operationId: receiveModelsSandboxWebhook
+      tags: [models]
+      summary: Receive signed sandbox model payment events
+      description: Accepts only verified Stripe test-mode model Checkout events; this endpoint is separate from existing billing webhooks and never grants credits or changes subscriptions.
+      parameters:
+        - name: stripe-signature
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Raw signed Stripe event payload
+      responses:
+        "200":
+          description: Event received or safely ignored
+        "400":
+          description: Missing or invalid signature
+        "503":
+          description: Sandbox signing secret or test Stripe client is not configured
+
+  /models/checkout-session:
+    get:
+      operationId: verifyModelCheckoutSession
+      tags: [models]
+      summary: Verify a completed sandbox model purchase
+      description: Retrieves a test-mode Checkout Session from Stripe and returns a non-sensitive order summary only when the payment and model variant are verified.
+      parameters:
+        - name: session_id
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: "^cs_test_[A-Za-z0-9]+$"
+      responses:
+        "200":
+          description: Verified paid model purchase summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelCheckoutVerification"
+        "404":
+          description: Session is missing, unpaid, invalid, or not a model purchase
+        "503":
+          description: Sandbox verification is unavailable
+
+  /models/inquiries:
+    post:
+      operationId: createModelInquiry
+      tags: [models]
+      summary: Submit a model inquiry
+      description: Validates and stores a public model inquiry, then sends one owner notification for a newly created submission.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelInquiryInput"
+      responses:
+        "201":
+          description: Inquiry accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelInquiryAccepted"
+        "400":
+          description: Invalid inquiry fields
+        "429":
+          description: Inquiry rate limit reached
+        "503":
+          description: Inquiry could not be stored
+
+  /admin/model-inquiries:
+    get:
+      operationId: listAdminModelInquiries
+      tags: [models]
+      summary: List model inquiries for administrators
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Recent model inquiries and notification states
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [inquiries]
+                properties:
+                  inquiries:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminModelInquiry"
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+        "503":
+          description: Inquiry list unavailable
+
+  /admin/model-inquiries/{id}:
+    patch:
+      operationId: updateAdminModelInquiry
+      tags: [models]
+      summary: Update a model inquiry status
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelInquiryUpdate"
+      responses:
+        "200":
+          description: Inquiry status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [inquiry]
+                properties:
+                  inquiry:
+                    $ref: "#/components/schemas/AdminModelInquiry"
+        "400":
+          description: Invalid inquiry status
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+        "404":
+          description: Inquiry not found
+        "503":
+          description: Inquiry update unavailable
+
+  /admin/model-orders:
+    get:
+      operationId: listAdminModelOrders
+      tags: [models]
+      summary: List sandbox model orders for administrators
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Recent model orders with test-mode indicators
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [orders]
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminModelOrder"
+        "403":
+          description: Administrator access required
+
+  /admin/model-orders/missed:
+    get:
+      operationId: listMissedAdminModelOrders
+      tags: [models]
+      summary: Find paid sandbox model sessions without an order record
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Recent paid model Checkout Sessions missing from the application order table
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions]
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MissedModelOrderSession"
+        "403":
+          description: Administrator access required
+        "503":
+          description: Sandbox Stripe scan unavailable
+
+  /admin/model-orders/import:
+    post:
+      operationId: importMissedAdminModelOrder
+      tags: [models]
+      summary: Import one verified paid sandbox model session
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sessionId]
+              properties:
+                sessionId:
+                  type: string
+                  pattern: "^cs_test_[A-Za-z0-9]+$"
+      responses:
+        "201":
+          description: A new order was created
+        "200":
+          description: The session was already recorded
+        "403":
+          description: Administrator access required
+        "422":
+          description: Session is not a verified paid model purchase
+
+  /admin/model-orders/{id}:
+    patch:
+      operationId: updateAdminModelOrder
+      tags: [models]
+      summary: Update a sandbox model order status or tracking number
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                status:
+                  type: string
+                  enum: [paid, needs_review, in_production, shipped]
+                trackingNumber:
+                  type: [string, "null"]
+                  maxLength: 160
+      responses:
+        "200":
+          description: Updated model order
+        "400":
+          description: Invalid update fields
+        "403":
+          description: Administrator access required
+        "404":
+          description: Sandbox order not found
+        "503":
+          description: Order update unavailable
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+
+  schemas:
+    ModelInquiryInput:
+      oneOf:
+        - $ref: "#/components/schemas/SchoolQuoteInquiryInput"
+        - $ref: "#/components/schemas/DifferentModelInquiryInput"
+
+    SchoolQuoteInquiryInput:
+      type: object
+      additionalProperties: false
+      required: [type, submissionId, name, organization, role, email, modelVersion, quantity, purchaseDocument, taxExempt, website]
+      properties:
+        type: { type: string, enum: [school_quote] }
+        submissionId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        organization: { type: string, minLength: 1, maxLength: 160 }
+        role: { type: string, minLength: 1, maxLength: 120 }
+        email: { type: string, format: email, maxLength: 254 }
+        phone: { type: [string, "null"], maxLength: 60 }
+        modelVersion:
+          type: string
+          enum:
+            - small-no-stand
+            - life-size-no-stand
+            - life-size-engraved-stand
+        quantity: { type: integer, minimum: 1, maximum: 100 }
+        neededBy: { type: [string, "null"], format: date }
+        purchaseDocument:
+          type: string
+          enum: [purchase_order, invoice, both, neither]
+        taxExempt:
+          type: string
+          enum: [yes, no, not_sure]
+        notes: { type: string, maxLength: 2000 }
+        website: { type: string, maxLength: 120 }
+
+    DifferentModelInquiryInput:
+      type: object
+      additionalProperties: false
+      required: [type, submissionId, name, email, requestedAnatomy, teachingUse, quantity, website]
+      properties:
+        type: { type: string, enum: [different_model] }
+        submissionId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        organization: { type: string, maxLength: 160 }
+        email: { type: string, format: email, maxLength: 254 }
+        requestedAnatomy: { type: string, minLength: 1, maxLength: 240 }
+        teachingUse: { type: string, minLength: 1, maxLength: 500 }
+        quantity: { type: integer, minimum: 1, maximum: 100 }
+        notes: { type: string, maxLength: 2000 }
+        website: { type: string, maxLength: 120 }
+
+    ModelInquiryAccepted:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+    ModelInquiryUpdate:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [new, replied, closed]
+
+    AdminModelInquiry:
+      type: object
+      required: [id, type, fields, status, notificationStatus, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [school_quote, different_model] }
+        fields: { type: object, additionalProperties: true }
+        status: { type: string, enum: [new, replied, closed] }
+        notificationStatus: { type: string, enum: [pending, sent, failed] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    OkId:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        id:
+          type: string
+      required: [ok, id]
+
+    ReferralTrackResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        affiliateName:
+          type: string
+
+    ModelShopVariant:
+      type: object
+      required: [id, name, unitAmount]
+      properties:
+        id: { type: string, enum: [small-no-stand, life-size-no-stand, life-size-engraved-stand] }
+        name: { type: string }
+        unitAmount: { type: integer }
+
+    ModelShopConfig:
+      type: object
+      required: [variants, catalogVersion, shippingPolicyText]
+      properties:
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelShopVariant"
+        catalogVersion: { type: string }
+        shippingPolicyText: { type: string }
+
+    ModelCheckoutInput:
+      type: object
+      properties:
+        variantId:
+          type: string
+          enum:
+            - small-no-stand
+            - life-size-no-stand
+            - life-size-engraved-stand
+        catalogVersion: { type: string, pattern: "^[a-f0-9]{64}$" }
+      required: [variantId, catalogVersion]
+
+    ModelCheckoutSession:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+      required: [url]
+
+    ModelCheckoutVerification:
+      type: object
+      required: [sessionId, variantId, variantName, amountSubtotal, shippingAmount, paidAmount, currency, orderRecorded, orderRecordAvailable, orderId, status, shippingReviewRequired, shippingReviewReason]
+      properties:
+        sessionId: { type: string }
+        variantId: { type: string, enum: [small-no-stand, life-size-no-stand, life-size-engraved-stand] }
+        variantName: { type: string }
+        amountSubtotal: { type: integer }
+        shippingAmount: { type: integer }
+        paidAmount: { type: integer }
+        currency: { type: string }
+        orderRecorded: { type: boolean }
+        orderRecordAvailable: { type: boolean }
+        orderId: { type: [string, "null"] }
+        status: { type: [string, "null"], enum: [paid, needs_review, in_production, shipped, null] }
+        shippingReviewRequired: { type: boolean }
+        shippingReviewReason: { type: [string, "null"] }
+
+    AdminModelOrder:
+      type: object
+      required: [id, checkoutSessionId, variantId, variantName, paidAmount, shippingAmount, currency, livemode, test, status, shippingReviewRequired, shippingReviewReason, trackingNotificationAttemptedAt, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        checkoutSessionId: { type: string }
+        paymentIntentId: { type: [string, "null"] }
+        modelFamily: { type: string }
+        variantId: { type: string }
+        variantName: { type: string }
+        paidAmount: { type: integer }
+        shippingAmount: { type: integer }
+        currency: { type: string }
+        livemode: { type: boolean }
+        test: { type: boolean }
+        customerName: { type: [string, "null"] }
+        customerEmail: { type: [string, "null"], format: email }
+        shippingAddressLine1: { type: [string, "null"] }
+        shippingAddressLine2: { type: [string, "null"] }
+        shippingAddressCity: { type: [string, "null"] }
+        shippingAddressState: { type: [string, "null"] }
+        shippingAddressPostalCode: { type: [string, "null"] }
+        shippingAddressCountry: { type: [string, "null"] }
+        status: { type: string, enum: [paid, needs_review, in_production, shipped] }
+        shippingReviewRequired: { type: boolean }
+        shippingReviewReason: { type: [string, "null"] }
+        trackingNumber: { type: [string, "null"] }
+        trackingNotificationAttemptedAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    MissedModelOrderSession:
+      type: object
+      required: [sessionId, variantId, variantName, paidAmount, shippingAmount, currency, createdAt]
+      properties:
+        sessionId: { type: string }
+        variantId: { type: string }
+        variantName: { type: string }
+        paidAmount: { type: integer }
+        shippingAmount: { type: integer }
+        currency: { type: string }
+        createdAt: { type: integer }
+
+    AffiliateApplyInput:
+      type: object
+      required: [name, email, socialHandle, platform, audienceSize, niche]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        socialHandle:
+          type: string
+        platform:
+          type: string
+        audienceSize:
+          type: integer
+        niche:
+          type: string
+
+    AffiliateRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        socialHandle:
+          type: string
+        platform:
+          type: string
+        audienceSize:
+          type: integer
+        niche:
+          type: string
+        referralCode:
+          type: string
+        status:
+          type: string
+        userId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    AffiliateWithStats:
+      allOf:
+        - $ref: "#/components/schemas/AffiliateRecord"
+        - type: object
+          properties:
+            clicks:
+              type: integer
+            signups:
+              type: integer
+            activeSubscribers:
+              type: integer
+            totalEarned:
+              type: string
+
+    AffiliateStats:
+      type: object
+      properties:
+        clicks:
+          type: integer
+        signups:
+          type: integer
+        activeSubscribers:
+          type: integer
+        totalEarned:
+          type: string
+        pendingPayout:
+          type: string
+
+    MonthlyBreakdownRow:
+      type: object
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        commission:
+          type: number
+        count:
+          type: integer
+
+    AffiliateMeResult:
+      type: object
+      properties:
+        affiliate:
+          $ref: "#/components/schemas/AffiliateRecord"
+        referralLink:
+          type: string
+        stats:
+          $ref: "#/components/schemas/AffiliateStats"
+        monthlyBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyBreakdownRow"
+
+    CommissionRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        affiliateId:
+          type: string
+        referredUserId:
+          type: string
+        stripeInvoiceId:
+          type: string
+          nullable: true
+        revenueAmount:
+          type: string
+        commissionAmount:
+          type: string
+        billingPeriodStart:
+          type: string
+          nullable: true
+        billingPeriodEnd:
+          type: string
+          nullable: true
+        recordedAt:
+          type: string

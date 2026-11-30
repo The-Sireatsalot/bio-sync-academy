@@ -1,0 +1,2816 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bio-Sync Academy REST API",
+    "version": "1.0.0",
+    "description": "Server-side API for the Bio-Sync Academy nursing education platform. Provides endpoints for authentication, study pathways, NCLEX question generation and practice, MAIA AI tutoring, drug reference data, clinical calculators, community features, and subscription management.",
+    "contact": {
+      "url": "https://biosyncacademy.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "API base path (proxied from the frontend origin)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "connect.sid",
+        "description": "Express session cookie issued after login"
+      },
+      "clerkSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Clerk JWT",
+        "description": "Clerk authentication JWT passed as a Bearer token or via the __session cookie"
+      },
+      "stripeSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "stripe-signature",
+        "description": "HMAC signature added by Stripe to webhook payloads"
+      },
+      "clerkWebhookSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "svix-signature",
+        "description": "Svix signature added by Clerk to webhook payloads"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string" }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "plan": { "type": "string", "enum": ["free", "basic", "pro"] },
+          "avatar": { "type": ["string","null"] }
+        }
+      },
+      "Pathway": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "modules": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PathwayModule" }
+          }
+        }
+      },
+      "PathwayModule": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "steps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PathwayStep" }
+          },
+          "locked": { "type": "boolean" }
+        }
+      },
+      "PathwayStep": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["lesson", "flashcard", "quiz", "checkpoint", "true_false", "fill_blank", "challenge", "summary", "mnemonic", "drag_drop"]
+          },
+          "title": { "type": "string" },
+          "content": {},
+          "metadata": { "type": "object" }
+        }
+      },
+      "NclexQuestion": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string" },
+          "stem": { "type": "string" },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "text": { "type": "string" }
+              }
+            }
+          },
+          "domain": { "type": "string" },
+          "difficulty": { "type": "string" },
+          "ngnType": { "type": ["string","null"] }
+        }
+      },
+      "GradeAnswerResult": {
+        "type": "object",
+        "properties": {
+          "correct": { "type": "boolean" },
+          "explanation": { "type": "string" },
+          "correctAnswerIds": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "Drug": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "genericName": { "type": "string" },
+          "brandNames": { "type": "array", "items": { "type": "string" } },
+          "drugClass": { "type": "string" },
+          "indications": { "type": "string" },
+          "mechanism": { "type": "string" },
+          "sideEffects": { "type": "string" },
+          "nursingConsiderations": { "type": "string" }
+        }
+      },
+      "Calculator": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "label": { "type": "string" },
+                "type": { "type": "string" },
+                "unit": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "Thread": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "authorId": { "type": "string" },
+          "votes": { "type": "integer" },
+          "commentCount": { "type": "integer" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CreditTransaction": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "action": { "type": "string" },
+          "amount": { "type": "integer" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "DrugFactCard": {
+        "type": "object",
+        "properties": {
+          "drugId": { "type": "string" },
+          "genericName": { "type": "string" },
+          "category": { "type": "string" },
+          "keyFacts": { "type": "array", "items": { "type": "string" } },
+          "nursingPriorities": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "MedMathProblem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "stem": { "type": "string" },
+          "unit": { "type": "string" },
+          "difficulty": { "type": "string" },
+          "category": { "type": "string" }
+        }
+      },
+      "ReviewItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "refId": { "type": "string" },
+          "type": { "type": "string" },
+          "dueAt": { "type": "string", "format": "date-time" },
+          "interval": { "type": "number" },
+          "easeFactor": { "type": "number" }
+        }
+      },
+      "Procedure": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "type": "string" },
+          "steps": { "type": "array", "items": { "type": "string" } },
+          "rationale": { "type": "string" }
+        }
+      },
+      "PricingTier": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "monthlyPriceUsd": { "type": "number" },
+          "features": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "AffiliateStatus": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+          "referralCode": { "type": "string" },
+          "totalEarnings": { "type": "number" },
+          "totalReferrals": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Health check",
+        "description": "Returns 200 when the API server is running and accepting requests.",
+        "operationId": "getHealth",
+        "tags": ["System"],
+        "responses": {
+          "200": {
+            "description": "Server is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "ok": { "type": "boolean" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Get current user",
+        "description": "Returns the authenticated user's profile. Checks Clerk JWT first, then (non-production only) falls back to a dev bearer token or session cookie. Returns 401 when no valid authentication is present.",
+        "operationId": "getAuthMe",
+        "tags": ["Authentication"],
+        "responses": {
+          "200": {
+            "description": "Authenticated user profile",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/User" }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/auth/login-dev": {
+      "post": {
+        "summary": "Dev login (non-production only)",
+        "description": "Issues a hardcoded dev session cookie and bearer token for local testing. Request body is ignored — a fixed dev user is always returned. Returns 404 (not 403) when called in production.",
+        "operationId": "postAuthLoginDev",
+        "tags": ["Authentication"],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "Body is ignored; the server always uses a fixed hardcoded dev user." }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dev session established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "token": { "type": "string", "description": "Bearer token for use in Authorization header (works cross-origin where cookies are blocked)" },
+                    "user": { "$ref": "#/components/schemas/User" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Endpoint not found — disabled in production" }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Log out",
+        "description": "Clears session cookie and any dev auth tokens.",
+        "operationId": "postAuthLogout",
+        "tags": ["Authentication"],
+        "responses": {
+          "200": {
+            "description": "Logged out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "ok": { "type": "boolean" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pricing": {
+      "get": {
+        "summary": "List pricing tiers",
+        "description": "Returns available subscription tiers and their feature sets.",
+        "operationId": "getPricing",
+        "tags": ["Pricing & Billing"],
+        "responses": {
+          "200": {
+            "description": "Available pricing tiers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PricingTier" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stripe/plans": {
+      "get": {
+        "summary": "List Stripe products and prices",
+        "description": "Returns live Stripe product and price objects for display in the pricing UI.",
+        "operationId": "getStripePlans",
+        "tags": ["Pricing & Billing"],
+        "responses": {
+          "200": {
+            "description": "Stripe plans list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plans": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "name": { "type": "string" },
+                          "description": { "type": "string" },
+                          "metadata": { "type": "object" },
+                          "prices": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": { "type": "string" },
+                                "unitAmount": { "type": ["integer","null"] },
+                                "currency": { "type": "string" },
+                                "recurring": { "type": ["object","null"] }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stripe/checkout": {
+      "post": {
+        "summary": "Create Stripe Checkout session",
+        "description": "Creates a hosted Stripe Checkout session. Requires a Clerk JWT. The server constructs the success and cancel URLs automatically — callers must not supply them. Returns the hosted URL to redirect the browser to.",
+        "operationId": "postStripeCheckout",
+        "tags": ["Pricing & Billing"],
+        "security": [{ "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["priceId"],
+                "properties": {
+                  "priceId": { "type": "string", "description": "Stripe Price ID (subscription or credit-pack)" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checkout URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "url": { "type": "string", "format": "uri" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "priceId missing" },
+          "401": { "description": "Not authenticated (Clerk JWT required)" }
+        }
+      }
+    },
+    "/stripe/portal": {
+      "post": {
+        "summary": "Create Stripe Customer Portal session",
+        "description": "Creates a Stripe Billing Portal session where the user can manage their subscription and payment method.",
+        "operationId": "postStripePortal",
+        "tags": ["Pricing & Billing"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Portal URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "url": { "type": "string", "format": "uri" } }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/pathways": {
+      "get": {
+        "summary": "List pathways",
+        "description": "Returns all official and community pathways, plus the authenticated user's own AI-generated pathways. No authentication required to see official/community pathways. Returns a `{pathways:[...]}` envelope.",
+        "operationId": "getPathways",
+        "tags": ["Pathways"],
+        "responses": {
+          "200": {
+            "description": "Pathway list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pathways": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "title": { "type": "string" },
+                          "description": { "type": "string" },
+                          "category": { "type": "string" },
+                          "difficulty": { "type": "string" },
+                          "status": { "type": "string", "enum": ["official","community","ai-generated"] },
+                          "moduleCount": { "type": "integer" },
+                          "lessonCount": { "type": "integer" },
+                          "createdAt": { "type": "string", "format": "date-time" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pathways/community-stats": {
+      "get": {
+        "summary": "Community pathway statistics",
+        "description": "Returns aggregated correctness rates per pathway (min 5 scored attempts), labelled Easy / Moderate / Challenging.",
+        "operationId": "getPathwaysCommunityStats",
+        "tags": ["Pathways"],
+        "responses": {
+          "200": {
+            "description": "Per-pathway community stats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stats": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "total": { "type": "integer" },
+                          "correctRate": { "type": "integer", "description": "Percentage 0-100" },
+                          "label": { "type": "string", "enum": ["Easy","Moderate","Challenging"] }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pathways/{id}": {
+      "get": {
+        "summary": "Get pathway details",
+        "description": "Returns full pathway content with modules and steps. Official and community pathways are public. AI-generated pathways are private — non-owners receive 404. When authenticated, steps are annotated with `completed` and `lastCorrect`.",
+        "operationId": "getPathway",
+        "tags": ["Pathways"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pathway with annotated steps",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Pathway" }
+              }
+            }
+          },
+          "404": { "description": "Pathway not found (or private and not owned by caller)" }
+        }
+      },
+      "delete": {
+        "summary": "Delete a pathway",
+        "description": "Permanently removes a pathway and all its content. Only the owner may delete.",
+        "operationId": "deletePathway",
+        "tags": ["Pathways"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Deleted successfully" },
+          "401": { "description": "Not authenticated" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/pathways/{id}/progress": {
+      "get": {
+        "summary": "Get pathway progress",
+        "description": "Returns the authenticated user's completion state for a pathway: which steps are done, per-module quiz scores, which modules are unlocked, and a per-type accuracy breakdown.",
+        "operationId": "getPathwayProgress",
+        "tags": ["Pathways"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Progress summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "completedSteps": { "type": "array", "items": { "type": "string" }, "description": "IDs of completed steps" },
+                    "moduleScores": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Per-module quiz score (0-100)" },
+                    "unlockedModules": { "type": "array", "items": { "type": "string" }, "description": "IDs of modules currently unlocked" },
+                    "typeBreakdown": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "correct": { "type": "integer" },
+                          "total": { "type": "integer" }
+                        }
+                      },
+                      "description": "Per-step-type correctness counts"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "404": { "description": "Pathway not found" }
+        }
+      }
+    },
+    "/pathways/{id}/progress/{stepId}": {
+      "post": {
+        "summary": "Mark a step complete",
+        "description": "Records step completion for the authenticated user. For scored steps (quiz, checkpoint, true_false, fill_blank, challenge) pass `correct: true/false`. Server enforces module unlock order — returns 403 if the module or prior steps are not yet complete.",
+        "operationId": "postPathwayStepProgress",
+        "tags": ["Pathways"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "stepId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "correct": { "type": "boolean", "description": "Pass for scored steps (quiz, checkpoint, etc.); omit for auto-complete step types (lesson, flashcard, summary, mnemonic)" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Step recorded",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "ok": { "type": "boolean" } } }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "403": { "description": "Module locked or prior steps not complete" },
+          "404": { "description": "Pathway or step not found" }
+        }
+      }
+    },
+    "/pathways/{id}/share": {
+      "post": {
+        "summary": "Generate pathway share token",
+        "description": "Issues (or returns an existing) share token for an AI-generated pathway. Only the pathway owner may call this. Tokens are reusable — the same token is returned on repeated calls.",
+        "operationId": "postPathwayShare",
+        "tags": ["Pathways"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Share token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "shareToken": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "403": { "description": "Not the owner or pathway is not AI-generated" },
+          "404": { "description": "Pathway not found" }
+        }
+      }
+    },
+    "/pathways/shared/{token}": {
+      "get": {
+        "summary": "Access shared pathway",
+        "description": "Retrieves a pathway using a share token. No authentication required.",
+        "operationId": "getSharedPathway",
+        "tags": ["Pathways"],
+        "parameters": [
+          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shared pathway",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Pathway" }
+              }
+            }
+          },
+          "404": { "description": "Invalid or expired token" }
+        }
+      }
+    },
+    "/generation/pathway": {
+      "post": {
+        "summary": "Generate a learning pathway",
+        "description": "Kicks off AI-powered pathway generation. Requires either `fileIds` (uploaded file IDs) or `prompt` (raw text). Returns a `generationId` to poll via `/generation/{id}/status`. Costs credits.",
+        "operationId": "postGenerationPathway",
+        "tags": ["Generation"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Either fileIds or prompt must be provided.",
+                "properties": {
+                  "fileIds": { "type": "array", "items": { "type": "string" }, "description": "IDs of previously uploaded files to generate from" },
+                  "prompt": { "type": "string", "description": "Raw text to generate from (alternative to fileIds)" },
+                  "title": { "type": "string", "description": "Optional pathway title override" },
+                  "subject": { "type": "string", "description": "Optional subject hint used when inferring the title" },
+                  "targetPathwayId": { "type": "string", "description": "If provided, append generated modules to this existing pathway instead of creating a new one" },
+                  "generateExtraPractice": { "type": "boolean", "description": "Also generate an extra practice deck (costs additional credits)" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Generation job queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generationId": { "type": "string" },
+                    "status": { "type": "string", "example": "queued" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Neither fileIds nor prompt supplied, or target pathway not found/forbidden" },
+          "401": { "description": "Not authenticated" },
+          "402": { "description": "Insufficient credits" }
+        }
+      }
+    },
+    "/generation/{id}/status": {
+      "get": {
+        "summary": "Check pathway generation status",
+        "description": "Polls the status of a pathway generation job. `status` progresses through: queued → extracting_text → analyzing_structure → building_lessons → generating_quizzes → ready (or error).",
+        "operationId": "getGenerationStatus",
+        "tags": ["Generation"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generationId": { "type": "string" },
+                    "status": { "type": "string", "enum": ["queued", "extracting_text", "analyzing_structure", "building_lessons", "generating_quizzes", "ready", "error"] },
+                    "progress": { "type": "number", "minimum": 0, "maximum": 100, "description": "Percentage complete (0-100)" },
+                    "pathwayId": { "type": "string", "description": "Set once generation completes" },
+                    "title": { "type": "string" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "error": { "type": ["string", "null"] }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "403": { "description": "Forbidden — job belongs to another user" },
+          "404": { "description": "Job not found" }
+        }
+      }
+    },
+    "/generation/{id}/result": {
+      "get": {
+        "summary": "Retrieve generation result",
+        "description": "Returns the `pathwayId` once generation is complete. Returns 202 with current status if still in progress.",
+        "operationId": "getGenerationResult",
+        "tags": ["Generation"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Generation complete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generationId": { "type": "string" },
+                    "status": { "type": "string", "example": "ready" },
+                    "pathwayId": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Still in progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string" },
+                    "progress": { "type": "number" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "404": { "description": "Job not found" }
+        }
+      }
+    },
+    "/nclex/bank-stats": {
+      "get": {
+        "summary": "NCLEX question bank statistics",
+        "description": "Returns distribution of questions in the bank by domain, difficulty, and NGN type.",
+        "operationId": "getNclexBankStats",
+        "tags": ["NCLEX"],
+        "responses": {
+          "200": {
+            "description": "Question bank stats",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nclex/bank-question": {
+      "post": {
+        "summary": "Get a NCLEX practice question",
+        "description": "Returns a single question from the bank (and the user's AI-generated questions) based on filter criteria. Correct answers are stripped server-side — use `/nclex/grade-answer` to check. When all matching questions have been seen, returns `{exhausted: true}` or resets with `bankReset: true`.",
+        "operationId": "postNclexBankQuestion",
+        "tags": ["NCLEX"],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": { "type": "string", "description": "Single category filter (alternative to categories)" },
+                  "categories": { "type": "array", "items": { "type": "string" }, "description": "Multi-category filter" },
+                  "types": { "type": "array", "items": { "type": "string", "enum": ["multiple-choice","select-all","bow-tie","cloze","drag-drop","trend","hotspot","case-study"] }, "description": "NGN question type filter" },
+                  "difficulty": { "type": "string", "enum": ["easy","medium","hard"] },
+                  "exclude": { "type": "array", "items": { "type": "string" }, "description": "Question IDs to exclude (already-seen)" },
+                  "newOnly": { "type": "boolean", "description": "If true, returns exhausted instead of resetting when all questions are seen" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A question object, or exhausted/bankReset signals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/NclexQuestion" },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "exhausted": { "type": "boolean" },
+                        "noMatch": { "type": "boolean" },
+                        "bankReset": { "type": "boolean" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nclex/grade-answer": {
+      "post": {
+        "summary": "Grade a NCLEX answer",
+        "description": "Grades the student's answer server-side. The `answer` field shape varies by question type: `{letter}` for multiple-choice/trend, `{letters:[]}` for select-all, `{conditions,action,parameters}` for bow-tie, `{values:{}}` for cloze, `{order:[]}` for drag-drop, `{regionId}` for hotspot, `{subAnswers:[]}` for case-study. Returns `{correct, correctAnswer?, subResults?}`.",
+        "operationId": "postNclexGradeAnswer",
+        "tags": ["NCLEX"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["questionId", "answer"],
+                "properties": {
+                  "questionId": { "type": "string" },
+                  "answer": { "type": "object", "description": "Type-specific answer payload. For multiple-choice: {letter:string}. For select-all: {letters:string[]}. For bow-tie: {conditions:string[],action:string[],parameters:string[]}. For cloze: {values:{[id]:string}}. For drag-drop: {order:string[]}. For hotspot: {regionId:string}. For case-study: {subAnswers:object[]}." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Grade result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "correct": { "type": "boolean" },
+                    "correctAnswer": { "description": "The correct answer value (shape depends on question type)" },
+                    "subResults": { "description": "Per-part results for select-all, bow-tie, case-study" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Question not found" }
+        }
+      }
+    },
+    "/nclex/rate-question": {
+      "post": {
+        "summary": "Rate a NCLEX question",
+        "description": "Logs user feedback (thumbs up/down or flag) on a specific question for quality review.",
+        "operationId": "postNclexRateQuestion",
+        "tags": ["NCLEX"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["questionId", "rating"],
+                "properties": {
+                  "questionId": { "type": "string" },
+                  "rating": { "type": "string", "enum": ["up", "down", "flag"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Rating recorded" }
+        }
+      }
+    },
+    "/nclex/exam/start": {
+      "post": {
+        "summary": "Start a CAT exam session",
+        "description": "Initializes a Computer Adaptive Test (CAT) simulation with adaptive difficulty. Returns the first question plus session metadata. Use `endless: true` to disable the 75-question / confidence-threshold stop condition.",
+        "operationId": "postNclexExamStart",
+        "tags": ["NCLEX"],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "categories": { "type": "array", "items": { "type": "string" }, "description": "Limit pool to these categories" },
+                  "types": { "type": "array", "items": { "type": "string" }, "description": "Limit pool to these NGN question types" },
+                  "endless": { "type": "boolean", "default": false, "description": "If true, disables time limit and max-question cap" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Exam session started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sessionId": { "type": "string" },
+                    "question": { "$ref": "#/components/schemas/NclexQuestion" },
+                    "questionNumber": { "type": "integer" },
+                    "timeLimitMs": { "type": "integer" },
+                    "maxQuestions": { "type": "integer" },
+                    "minQuestions": { "type": "integer" },
+                    "endless": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "No questions match the selected filters" }
+        }
+      }
+    },
+    "/nclex/exam/{id}/answer": {
+      "post": {
+        "summary": "Submit exam answer",
+        "description": "Advances the CAT session. The client must grade the student's answer first via `/nclex/grade-answer` and pass the resulting `correct` boolean. Returns the next question or — when the session ends — a full result summary.",
+        "operationId": "postNclexExamAnswer",
+        "tags": ["NCLEX"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "Exam session ID" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["correct"],
+                "properties": {
+                  "correct": { "type": "boolean", "description": "Whether the student answered correctly (obtained from /nclex/grade-answer)" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Next question or exam complete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "description": "Exam continues",
+                      "properties": {
+                        "finished": { "type": "boolean", "example": false },
+                        "question": { "$ref": "#/components/schemas/NclexQuestion" },
+                        "questionNumber": { "type": "integer" }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "description": "Exam finished",
+                      "properties": {
+                        "finished": { "type": "boolean", "example": true },
+                        "result": {
+                          "type": "object",
+                          "properties": {
+                            "passed": { "type": "boolean" },
+                            "confidence": { "type": "number" },
+                            "questionsAnswered": { "type": "integer" },
+                            "correctCount": { "type": "integer" },
+                            "timeUsedMs": { "type": "integer" },
+                            "endReason": { "type": "string", "enum": ["time","max-questions","confidence","pool-exhausted"] },
+                            "categoryBreakdown": { "type": "array", "items": { "type": "object", "properties": { "category": {"type":"string"}, "correct":{"type":"integer"}, "total":{"type":"integer"}, "accuracy":{"type":"integer"} } } }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": { "description": "`correct` boolean missing, or session already finished" },
+          "403": { "description": "Session belongs to another user" },
+          "404": { "description": "Session not found" }
+        }
+      }
+    },
+    "/nclex/generate": {
+      "post": {
+        "summary": "AI-generate NCLEX questions (synchronous)",
+        "description": "Synchronously generates up to 8 NCLEX-style questions on the given topic using AI. Costs credits. Returns the questions immediately in the response body (not a polling job).",
+        "operationId": "postNclexGenerate",
+        "tags": ["NCLEX"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "types": { "type": "array", "items": { "type": "string", "enum": ["multiple-choice","select-all","bow-tie","cloze","drag-drop","trend","hotspot","case-study"] }, "description": "NGN question types to generate" },
+                  "difficulty": { "type": "string", "enum": ["easy","medium","hard"] },
+                  "category": { "type": "string" },
+                  "topic": { "type": "string" },
+                  "count": { "type": "integer", "minimum": 1, "maximum": 8, "default": 3 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generated questions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "questions": { "type": "array", "items": { "$ref": "#/components/schemas/NclexQuestion" } },
+                    "added": { "type": "integer", "description": "Number of questions added to the user's bank" },
+                    "usage": {
+                      "type": "object",
+                      "properties": {
+                        "creditsUsed": { "type": "integer" },
+                        "freeBalance": { "type": "integer" },
+                        "paidBalance": { "type": "integer" },
+                        "total": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "402": { "description": "Insufficient credits" },
+          "500": { "description": "AI generation failed" }
+        }
+      }
+    },
+    "/nclex/generate/from-file": {
+      "post": {
+        "summary": "Generate NCLEX questions from uploaded files (async)",
+        "description": "Asynchronously generates NCLEX questions grounded in the content of uploaded study files. Returns a `generationId` to poll via `/nclex/generate/{id}/status`. Costs credits.",
+        "operationId": "postNclexGenerateFromFile",
+        "tags": ["NCLEX"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["fileIds"],
+                "properties": {
+                  "fileIds": { "type": "array", "items": { "type": "string" }, "description": "IDs of previously uploaded files" },
+                  "types": { "type": "array", "items": { "type": "string" }, "description": "NGN question types to generate" },
+                  "difficulty": { "type": "string", "enum": ["easy","medium","hard"] },
+                  "category": { "type": "string" },
+                  "topic": { "type": "string" },
+                  "count": { "type": "integer", "minimum": 1, "maximum": 8, "default": 5 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Generation job queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generationId": { "type": "string" },
+                    "status": { "type": "string", "example": "queued" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "fileIds missing or no extractable text found in files" },
+          "401": { "description": "Not authenticated" },
+          "402": { "description": "Insufficient credits" }
+        }
+      }
+    },
+    "/nclex/generate/{id}/status": {
+      "get": {
+        "summary": "Check NCLEX file-generation status",
+        "description": "Polls the progress of a file-based NCLEX question generation job. Status transitions: queued → extracting_text → generating → ready (or error). Times out stale jobs after 10 minutes.",
+        "operationId": "getNclexGenerateStatus",
+        "tags": ["NCLEX"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Generation status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generationId": { "type": "string" },
+                    "status": { "type": "string", "enum": ["queued","extracting_text","generating","ready","error"] },
+                    "progress": { "type": "integer", "minimum": 0, "maximum": 100 },
+                    "addedCount": { "type": "integer", "description": "Number of questions added (set when ready)" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "error": { "type": ["string","null"] }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Job not found" }
+        }
+      }
+    },
+    "/nclex/breakdown": {
+      "post": {
+        "summary": "AI breakdown of a NCLEX question",
+        "description": "Returns a detailed clinical reasoning explanation for a question's answer. Costs credits.",
+        "operationId": "postNclexBreakdown",
+        "tags": ["NCLEX"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["questionId"],
+                "properties": {
+                  "questionId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Breakdown explanation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "breakdown": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "402": { "description": "Insufficient credits" }
+        }
+      }
+    },
+    "/educator/guest": {
+      "post": {
+        "summary": "MAIA AI chat (guest, 1/day)",
+        "description": "One free MAIA AI tutoring message per day for unauthenticated visitors.",
+        "operationId": "postEducatorGuest",
+        "tags": ["MAIA AI Tutor"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["message"],
+                "properties": {
+                  "message": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAIA response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "reply": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "429": { "description": "Daily guest limit reached" }
+        }
+      }
+    },
+    "/educator": {
+      "post": {
+        "summary": "MAIA AI chat (authenticated)",
+        "description": "Sends a message to MAIA, the AI nursing tutor. Supports multi-turn history. Costs credits for extended sessions.",
+        "operationId": "postEducator",
+        "tags": ["MAIA AI Tutor"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["message"],
+                "properties": {
+                  "message": { "type": "string" },
+                  "history": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "role": { "type": "string", "enum": ["user", "assistant"] },
+                        "content": { "type": "string" }
+                      }
+                    }
+                  },
+                  "context": { "type": "string", "description": "Page context injected by the frontend (e.g. current pathway topic)" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MAIA response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "reply": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "402": { "description": "Insufficient credits" }
+        }
+      }
+    },
+    "/drugs": {
+      "get": {
+        "summary": "Search drug database",
+        "description": "Returns a list of drug monographs from the FDA label database. Supports free-text search via the `q` query parameter.",
+        "operationId": "getDrugs",
+        "tags": ["Drugs & Drug Facts"],
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Search query (generic name, brand name, or drug class)" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Drug list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Drug" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drugs/{id}": {
+      "get": {
+        "summary": "Get drug details",
+        "description": "Returns the full FDA monograph for a specific drug by its identifier.",
+        "operationId": "getDrug",
+        "tags": ["Drugs & Drug Facts"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Drug monograph",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Drug" }
+              }
+            }
+          },
+          "404": { "description": "Drug not found" }
+        }
+      }
+    },
+    "/drug-facts/smart-session": {
+      "get": {
+        "summary": "Curated drug study cards",
+        "description": "Returns a curated set of drug flash-cards for the authenticated user's current study session, selected by SRS priority.",
+        "operationId": "getDrugFactsSmartSession",
+        "tags": ["Drugs & Drug Facts"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Drug fact cards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/DrugFactCard" }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/drug-facts/generate-ai-only": {
+      "post": {
+        "summary": "Generate AI drug fact cards",
+        "description": "Uses AI to generate enhanced drug study cards with clinical pearls. Costs credits.",
+        "operationId": "postDrugFactsGenerateAiOnly",
+        "tags": ["Drugs & Drug Facts"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["drugId"],
+                "properties": {
+                  "drugId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AI-enhanced drug card",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DrugFactCard" }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "402": { "description": "Insufficient credits" }
+        }
+      }
+    },
+    "/drug-facts/{drugId}": {
+      "get": {
+        "summary": "Get drug fact card",
+        "description": "Returns a study-optimized drug fact card for a specific drug.",
+        "operationId": "getDrugFact",
+        "tags": ["Drugs & Drug Facts"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "drugId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Drug fact card",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DrugFactCard" }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/calculators": {
+      "get": {
+        "summary": "List clinical calculators",
+        "description": "Returns metadata for all available medical calculators (e.g. GFR, BMI, IV drip rate, Glasgow Coma Scale).",
+        "operationId": "getCalculators",
+        "tags": ["Clinical Tools"],
+        "responses": {
+          "200": {
+            "description": "Calculator list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Calculator" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculate": {
+      "post": {
+        "summary": "Execute a clinical calculation",
+        "description": "Runs a specific calculator with the provided input values and returns the computed result with interpretation.",
+        "operationId": "postCalculate",
+        "tags": ["Clinical Tools"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["calculatorId", "inputs"],
+                "properties": {
+                  "calculatorId": { "type": "string" },
+                  "inputs": { "type": "object", "additionalProperties": { "type": "number" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": { "type": "number" },
+                    "unit": { "type": "string" },
+                    "interpretation": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/procedures": {
+      "get": {
+        "summary": "List clinical procedures",
+        "description": "Returns all nursing clinical procedures.",
+        "operationId": "getProcedures",
+        "tags": ["Clinical Tools"],
+        "responses": {
+          "200": {
+            "description": "Procedure list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Procedure" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/procedures/{category}": {
+      "get": {
+        "summary": "Get procedures by category",
+        "description": "Filters clinical procedures by their category (e.g. 'wound-care', 'iv-access').",
+        "operationId": "getProceduresByCategory",
+        "tags": ["Clinical Tools"],
+        "parameters": [
+          { "name": "category", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtered procedures",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Procedure" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/med-math/problem": {
+      "get": {
+        "summary": "Get a med-math problem",
+        "description": "Returns the next dosage calculation problem for the student. In adaptive mode (no query params) the engine picks the weakest category. Answers are stripped server-side; submit via `/med-math/attempt` to receive grading and the worked solution.",
+        "operationId": "getMedMathProblem",
+        "tags": ["Med Math"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["iv_rate","infusion_time","dosage_weight","concentration","pediatric","unit_conversion","safe_range"] },
+            "description": "Force a specific category (omit for adaptive selection)"
+          },
+          {
+            "name": "difficulty",
+            "in": "query",
+            "schema": { "type": "integer", "enum": [1, 2, 3] },
+            "description": "Force difficulty level: 1=easy, 2=medium, 3=hard"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A med-math problem (answer field is always null)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MedMathProblem" }
+              }
+            }
+          },
+          "400": { "description": "Invalid category or difficulty value" },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/med-math/attempt": {
+      "post": {
+        "summary": "Grade a med-math attempt",
+        "description": "Grades the student's answer server-side, records the attempt, updates progress, and returns the worked solution steps and optional difficulty adjustment.",
+        "operationId": "postMedMathAttempt",
+        "tags": ["Med Math"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["problemId", "answerGiven"],
+                "properties": {
+                  "problemId": { "type": "string" },
+                  "answerGiven": { "description": "Student's answer (string for multiple-choice, number for numeric)", "oneOf": [{ "type": "string" }, { "type": "number" }] },
+                  "timeTakenMs": { "type": "integer", "description": "Optional time taken in milliseconds for adaptive difficulty" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Attempt result with worked solution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "correct": { "type": "boolean" },
+                    "correctAnswer": { "description": "The correct answer value" },
+                    "unit": { "type": ["string","null"] },
+                    "delta": { "description": "Difference between student answer and correct answer (numeric problems)" },
+                    "steps": { "type": "array", "items": { "type": "object" }, "description": "Worked solution steps" },
+                    "difficultyChanged": { "type": "boolean" },
+                    "newDifficulty": { "type": "integer", "enum": [1, 2, 3] }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "problemId or answerGiven missing" },
+          "401": { "description": "Not authenticated" },
+          "404": { "description": "Problem not found" }
+        }
+      }
+    },
+    "/med-math/progress": {
+      "get": {
+        "summary": "Med-math performance stats",
+        "description": "Returns the user's per-category performance including current adaptive difficulty, accuracy over last 10 attempts, total attempts, and last practice date.",
+        "operationId": "getMedMathProgress",
+        "tags": ["Med Math"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Per-category progress array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "category": { "type": "string" },
+                      "currentDifficulty": { "type": "integer", "enum": [1,2,3] },
+                      "accuracyLast10": { "type": ["number","null"], "description": "Fraction correct (0.0–1.0) over last 10 attempts, or null if no attempts" },
+                      "totalAttempts": { "type": "integer" },
+                      "lastPracticedAt": { "type": ["string","null"], "format": "date-time" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/community/threads": {
+      "get": {
+        "summary": "List forum threads",
+        "description": "Returns all in-memory community discussion threads sorted by votes descending.",
+        "operationId": "getCommunityThreads",
+        "tags": ["Community"],
+        "responses": {
+          "200": {
+            "description": "Thread list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Thread" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a forum thread",
+        "description": "Creates a new community discussion thread. Requires a session cookie (not Clerk JWT). Returns 200 with the created thread object.",
+        "operationId": "postCommunityThread",
+        "tags": ["Community"],
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title", "category", "content"],
+                "properties": {
+                  "title": { "type": "string" },
+                  "category": { "type": "string", "description": "e.g. pharmacology, nclex, fundamentals, success-stories" },
+                  "content": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thread created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Thread" }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated (session cookie required)" }
+        }
+      }
+    },
+    "/community/threads/{id}": {
+      "get": {
+        "summary": "Get thread and comments",
+        "description": "Returns a single thread with all its comments.",
+        "operationId": "getCommunityThread",
+        "tags": ["Community"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thread with comments",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Thread" }
+              }
+            }
+          },
+          "404": { "description": "Thread not found" }
+        }
+      }
+    },
+    "/community/threads/{id}/comments": {
+      "post": {
+        "summary": "Post a comment",
+        "description": "Adds a comment to a community thread. Requires a session cookie. Body field is `content` (not `body`). Returns 200 with the created comment.",
+        "operationId": "postCommunityComment",
+        "tags": ["Community"],
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["content"],
+                "properties": { "content": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Comment posted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "author": { "type": "string" },
+                    "content": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated (session cookie required)" },
+          "404": { "description": "Thread not found" }
+        }
+      }
+    },
+    "/community/threads/{id}/vote": {
+      "post": {
+        "summary": "Vote on a thread",
+        "description": "Increments or decrements a thread's vote count. No authentication required. Returns the updated vote count.",
+        "operationId": "postCommunityVote",
+        "tags": ["Community"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["direction"],
+                "properties": {
+                  "direction": { "type": "string", "enum": ["up", "down"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vote recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "votes": { "type": "integer" } }
+                }
+              }
+            }
+          },
+          "404": { "description": "Thread not found" }
+        }
+      }
+    },
+    "/files": {
+      "get": {
+        "summary": "List uploaded files",
+        "description": "Returns the authenticated user's uploaded study files wrapped in a `files` envelope.",
+        "operationId": "getFiles",
+        "tags": ["Files"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "File list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "name": { "type": "string" },
+                          "size": { "type": "integer" },
+                          "mimeType": { "type": "string" },
+                          "userId": { "type": "string" },
+                          "createdAt": { "type": "string", "format": "date-time" },
+                          "charCount": { "type": "integer" },
+                          "status": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      },
+      "post": {
+        "summary": "Upload study files",
+        "description": "Uploads one or more files (up to 20, max 25 MB each) for use in pathway or NCLEX generation. Accepted formats: PDF, DOCX, DOC, PPTX, PPT, CSV, RTF, EPUB, TXT, PNG, JPG/JPEG, WEBP. The multipart field name must be `files` (plural). Returns a `files` array envelope.",
+        "operationId": "postFiles",
+        "tags": ["Files"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["files"],
+                "properties": {
+                  "files": {
+                    "type": "array",
+                    "items": { "type": "string", "format": "binary" },
+                    "maxItems": 20,
+                    "description": "One or more files to upload (field name must be 'files')"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Files uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "name": { "type": "string" },
+                          "size": { "type": "integer" },
+                          "mimeType": { "type": "string" },
+                          "userId": { "type": "string" },
+                          "createdAt": { "type": "string", "format": "date-time" },
+                          "charCount": { "type": "integer" },
+                          "status": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "No files supplied or unsupported file type" },
+          "401": { "description": "Not authenticated" },
+          "413": { "description": "File exceeds 25 MB limit" }
+        }
+      }
+    },
+    "/files/{id}": {
+      "delete": {
+        "summary": "Delete a file",
+        "description": "Permanently removes an uploaded file. Only the owner may delete.",
+        "operationId": "deleteFile",
+        "tags": ["Files"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Deleted" },
+          "401": { "description": "Not authenticated" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/review/due": {
+      "get": {
+        "summary": "Get SRS items due for review",
+        "description": "Returns spaced-repetition items (flashcards, questions) due for review today, ordered by priority.",
+        "operationId": "getReviewDue",
+        "tags": ["Spaced Repetition"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Items due",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ReviewItem" }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/review/summary": {
+      "get": {
+        "summary": "SRS queue summary",
+        "description": "Returns a count of items due, upcoming, and newly learned for the dashboard.",
+        "operationId": "getReviewSummary",
+        "tags": ["Spaced Repetition"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "SRS summary stats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "due": { "type": "integer" },
+                    "upcoming": { "type": "integer" },
+                    "newToday": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/review/grade": {
+      "post": {
+        "summary": "Record SRS review result",
+        "description": "Submits the student's quality rating (0-5) for a review item. Updates the SM-2 interval and ease factor.",
+        "operationId": "postReviewGrade",
+        "tags": ["Spaced Repetition"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["itemId", "quality"],
+                "properties": {
+                  "itemId": { "type": "string" },
+                  "quality": { "type": "integer", "minimum": 0, "maximum": 5 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Next due date",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "nextDueAt": { "type": "string", "format": "date-time" } }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/preferences": {
+      "get": {
+        "summary": "Get user preferences",
+        "description": "Returns the authenticated user's stored settings (theme, voice, notification preferences, etc.).",
+        "operationId": "getPreferences",
+        "tags": ["User"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "User preferences",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      },
+      "post": {
+        "summary": "Update user preferences",
+        "description": "Persists one or more preference key-value pairs for the authenticated user.",
+        "operationId": "postPreferences",
+        "tags": ["User"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Preferences saved" },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/credits/balance": {
+      "get": {
+        "summary": "Get credit balance",
+        "description": "Returns the authenticated user's current AI credit balance.",
+        "operationId": "getCreditsBalance",
+        "tags": ["Credits"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "balance": { "type": "integer" } }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/credits/transactions": {
+      "get": {
+        "summary": "Credit transaction history",
+        "description": "Returns a paginated history of credit debits and credits for the authenticated user.",
+        "operationId": "getCreditsTransactions",
+        "tags": ["Credits"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Transaction list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CreditTransaction" }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/credits/transfer": {
+      "post": {
+        "summary": "Transfer credits",
+        "description": "Transfers AI credits to another user identified by email or username. Amount must be a whole multiple of 45 (minimum 45). Returns the sender's updated paid balance.",
+        "operationId": "postCreditsTransfer",
+        "tags": ["Credits"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Provide recipientEmail or recipientUsername (not both required, but at least one).",
+                "properties": {
+                  "recipientEmail": { "type": "string", "format": "email" },
+                  "recipientUsername": { "type": "string" },
+                  "amount": { "type": "integer", "minimum": 45, "multipleOf": 45, "description": "Must be a positive multiple of 45" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transfer successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "newPaidBalance": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Missing recipient fields, amount not a valid multiple of 45, or self-transfer attempted" },
+          "401": { "description": "Not authenticated" },
+          "402": { "description": "Insufficient credits" },
+          "404": { "description": "Recipient user not found" }
+        }
+      }
+    },
+    "/extra-practice/generate": {
+      "post": {
+        "summary": "Generate extra practice items",
+        "description": "AI-generates additional flashcards or quiz questions for a specific pathway.",
+        "operationId": "postExtraPracticeGenerate",
+        "tags": ["Extra Practice"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["pathwayId"],
+                "properties": {
+                  "pathwayId": { "type": "string" },
+                  "type": { "type": "string", "enum": ["flashcard", "quiz"] },
+                  "count": { "type": "integer", "default": 10 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Practice items generated" },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/extra-practice/{pathwayId}": {
+      "get": {
+        "summary": "Get extra practice for a pathway",
+        "description": "Returns all extra practice items (flashcards and quizzes) for a specific pathway.",
+        "operationId": "getExtraPractice",
+        "tags": ["Extra Practice"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "pathwayId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Practice items",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/extra-practice": {
+      "get": {
+        "summary": "List all extra practice groups",
+        "description": "Returns a summary of all extra practice groups created by the user, grouped by pathway.",
+        "operationId": "getExtraPracticeAll",
+        "tags": ["Extra Practice"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Practice groups",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/stripe/subscription": {
+      "get": {
+        "summary": "Get current subscription",
+        "description": "Returns the authenticated user's active Stripe subscription details and effective plan name. Returns `{ subscription: null, plan: \"free\" }` when no subscription exists.",
+        "operationId": "getStripeSubscription",
+        "tags": ["Pricing & Billing"],
+        "security": [{ "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Subscription info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "subscription": {
+                      "oneOf": [{ "type": "object" }, { "type": "null" }],
+                      "description": "Raw Stripe subscription object, or null for free users"
+                    },
+                    "plan": { "type": "string", "example": "subscribed" },
+                    "tierExpiresAt": {
+                      "oneOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }],
+                      "description": "Expiry timestamp for semester plans, otherwise null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/conversations": {
+      "get": {
+        "summary": "List MAIA conversations (stub)",
+        "description": "Placeholder endpoint reserved for persisted MAIA chat history. Currently returns an empty array; full server-side history is a planned feature.",
+        "operationId": "getConversations",
+        "tags": ["MAIA AI Tutor"],
+        "responses": {
+          "200": {
+            "description": "Conversation list (currently always empty)",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": {}, "maxItems": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/clerk": {
+      "post": {
+        "summary": "Clerk webhook receiver",
+        "description": "Receives Svix-signed webhook events from Clerk. Handles `user.created` to initialize free credits and record referral attribution. Raw body required; signature verified via the `svix-id`, `svix-timestamp`, and `svix-signature` headers.",
+        "operationId": "postWebhooksClerk",
+        "tags": ["System"],
+        "security": [{ "clerkWebhookSignature": [] }],
+        "parameters": [
+          { "name": "svix-id", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "svix-timestamp", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "svix-signature", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": { "type": "string", "format": "binary", "description": "Raw Clerk event payload (JSON bytes)" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event received and processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "received": { "type": "boolean" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "Missing or invalid Svix headers / signature verification failed" }
+        }
+      }
+    },
+    "/stripe/webhook": {
+      "post": {
+        "summary": "Stripe webhook receiver",
+        "description": "Receives Stripe-signed webhook events. Handles `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`, and `checkout.session.completed`. Raw body required for HMAC signature verification.",
+        "operationId": "postStripeWebhook",
+        "tags": ["System"],
+        "security": [{ "stripeSignature": [] }],
+        "parameters": [
+          { "name": "stripe-signature", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": { "type": "string", "format": "binary", "description": "Raw Stripe event payload (JSON bytes)" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event received",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "received": { "type": "boolean" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "Missing signature or signature verification failed" },
+          "500": { "description": "Business logic error — Stripe will retry" }
+        }
+      }
+    },
+    "/referral/track": {
+      "get": {
+        "summary": "Track referral visit",
+        "description": "Logs a referral link click for affiliate attribution. The query parameter is `ref` (not `code`). Returns 400 if `ref` is absent, 404 if the code does not match an approved affiliate.",
+        "operationId": "getReferralTrack",
+        "tags": ["Affiliates"],
+        "parameters": [
+          { "name": "ref", "in": "query", "required": true, "schema": { "type": "string" }, "description": "Affiliate referral code" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Click recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "affiliateName": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "ref query parameter missing" },
+          "404": { "description": "Invalid or unapproved referral code" }
+        }
+      }
+    },
+    "/affiliates/apply": {
+      "post": {
+        "summary": "Apply to become an affiliate",
+        "description": "Submits a public affiliate application. No authentication required — anyone may apply. All six fields are required. Returns 409 if an application with that email already exists.",
+        "operationId": "postAffiliatesApply",
+        "tags": ["Affiliates"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "socialHandle", "platform", "audienceSize", "niche"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "socialHandle": { "type": "string" },
+                  "platform": { "type": "string", "description": "e.g. instagram, tiktok, youtube, twitter" },
+                  "audienceSize": { "type": "integer", "minimum": 1 },
+                  "niche": { "type": "string", "description": "Content niche, e.g. nursing, healthcare, education" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Application submitted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "id": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Missing required fields" },
+          "409": { "description": "Application with this email already exists" }
+        }
+      }
+    },
+    "/affiliates/me": {
+      "get": {
+        "summary": "My affiliate status and stats",
+        "description": "Returns the authenticated user's affiliate record, referral link, earnings stats, and monthly breakdown. Returns 404 if no affiliate profile is associated with this user.",
+        "operationId": "getAffiliatesMe",
+        "tags": ["Affiliates"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Affiliate profile with stats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "affiliate": { "$ref": "#/components/schemas/AffiliateStatus" },
+                    "referralLink": { "type": "string", "format": "uri" },
+                    "stats": {
+                      "type": "object",
+                      "properties": {
+                        "clicks": { "type": "integer" },
+                        "signups": { "type": "integer" },
+                        "activeSubscribers": { "type": "integer" },
+                        "totalEarned": { "type": "string", "description": "Decimal string, e.g. '12.00'" },
+                        "pendingPayout": { "type": "string" }
+                      }
+                    },
+                    "monthlyBreakdown": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "month": { "type": "string", "example": "2026-07" },
+                          "revenue": { "type": "number" },
+                          "commission": { "type": "number" },
+                          "count": { "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "404": { "description": "No affiliate profile found for this user" }
+        }
+      }
+    },
+    "/affiliates/attribute": {
+      "post": {
+        "summary": "Attribute user to affiliate",
+        "description": "Links the authenticated user's account to an affiliate referral code. Idempotent — returns `alreadyAttributed: true` if already linked. Body field is `referralCode` (not `code`).",
+        "operationId": "postAffiliatesAttribute",
+        "tags": ["Affiliates"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["referralCode"],
+                "properties": {
+                  "referralCode": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Attributed (or already attributed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "alreadyAttributed": { "type": "boolean" },
+                    "attributed": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "referralCode missing" },
+          "401": { "description": "Not authenticated" }
+        }
+      }
+    },
+    "/admin/stats": {
+      "get": {
+        "summary": "Admin: system statistics",
+        "description": "Returns platform-wide metrics (user counts, pathway counts, revenue, etc.). Requires admin email.",
+        "operationId": "getAdminStats",
+        "tags": ["Admin"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Admin stats",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          },
+          "401": { "description": "Not authenticated" },
+          "403": { "description": "Admin only" }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "summary": "Admin: list all users",
+        "description": "Returns all registered users wrapped in a `{users, total}` envelope. Currently returns empty stub data. Requires admin session (email-allowlist check on session cookie).",
+        "operationId": "getAdminUsers",
+        "tags": ["Admin"],
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "User list envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "users": { "type": "array", "items": { "$ref": "#/components/schemas/User" } },
+                    "total": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "description": "Admin only (not authenticated or not on admin email allowlist)" }
+        }
+      }
+    },
+    "/admin/pathways-list": {
+      "get": {
+        "summary": "Admin: list all pathways",
+        "description": "Returns all pathways across all users. Requires admin email.",
+        "operationId": "getAdminPathwaysList",
+        "tags": ["Admin"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "All pathways",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Pathway" } }
+              }
+            }
+          },
+          "403": { "description": "Admin only" }
+        }
+      }
+    },
+    "/admin/pathways/{pathwayId}/modules/{moduleId}/stones": {
+      "post": {
+        "summary": "Admin: add a step to a pathway module",
+        "description": "Inserts a new pathway step (stone) into a module. Requires admin email.",
+        "operationId": "postAdminStone",
+        "tags": ["Admin"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "pathwayId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "moduleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PathwayStep" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Step added" },
+          "403": { "description": "Admin only" }
+        }
+      }
+    },
+    "/admin/stones/{stepId}": {
+      "put": {
+        "summary": "Admin: update a pathway step",
+        "description": "Updates a pathway step's content or metadata. Requires admin email.",
+        "operationId": "putAdminStone",
+        "tags": ["Admin"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "stepId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PathwayStep" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Step updated" },
+          "403": { "description": "Admin only" }
+        }
+      },
+      "delete": {
+        "summary": "Admin: delete a pathway step",
+        "description": "Removes a pathway step permanently. Requires admin email.",
+        "operationId": "deleteAdminStone",
+        "tags": ["Admin"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "stepId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Deleted" },
+          "403": { "description": "Admin only" }
+        }
+      }
+    },
+    "/affiliates": {
+      "get": {
+        "summary": "Admin: list all affiliates",
+        "description": "Returns all affiliate accounts wrapped in an `{affiliates:[...]}` envelope, each enriched with click/signup/earning stats. Requires admin session.",
+        "operationId": "getAffiliates",
+        "tags": ["Admin"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Affiliates with stats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "affiliates": {
+                      "type": "array",
+                      "items": {
+                        "allOf": [
+                          { "$ref": "#/components/schemas/AffiliateStatus" },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "clicks": { "type": "integer" },
+                              "signups": { "type": "integer" },
+                              "activeSubscribers": { "type": "integer" },
+                              "totalEarned": { "type": "string", "description": "Decimal string" }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "description": "Admin only" }
+        }
+      }
+    },
+    "/affiliates/{id}": {
+      "patch": {
+        "summary": "Admin: update affiliate status",
+        "description": "Changes an affiliate's status. Accepted values are `approved`, `rejected`, or `pending`. Returns the updated affiliate record. Requires admin session.",
+        "operationId": "patchAffiliate",
+        "tags": ["Admin"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["status"],
+                "properties": {
+                  "status": { "type": "string", "enum": ["approved", "rejected", "pending"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "affiliate": { "$ref": "#/components/schemas/AffiliateStatus" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid status value" },
+          "403": { "description": "Admin only" },
+          "404": { "description": "Affiliate not found" }
+        }
+      }
+    },
+    "/affiliates/{id}/commissions": {
+      "get": {
+        "summary": "Admin: affiliate commission history",
+        "description": "Returns a paginated commission ledger for a specific affiliate in a `{commissions, total, page, limit}` envelope. Requires admin session.",
+        "operationId": "getAffiliateCommissions",
+        "tags": ["Admin"],
+        "security": [{ "sessionCookie": [] }, { "clerkSession": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated commission list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "commissions": { "type": "array", "items": { "type": "object" } },
+                    "total": { "type": "integer" },
+                    "page": { "type": "integer" },
+                    "limit": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "description": "Admin only" }
+        }
+      }
+    }
+  },
+  "tags": [
+    { "name": "System", "description": "Health and discovery endpoints" },
+    { "name": "Authentication", "description": "Login, logout, and current user" },
+    { "name": "Pricing & Billing", "description": "Subscription tiers, Stripe checkout, and billing portal" },
+    { "name": "Pathways", "description": "AI-generated learning pathways and progress tracking" },
+    { "name": "Generation", "description": "Async AI generation jobs for pathways and NCLEX content" },
+    { "name": "NCLEX", "description": "NCLEX practice bank, CAT exam simulation, and AI generation" },
+    { "name": "MAIA AI Tutor", "description": "MAIA nursing AI tutor chat (guest and authenticated)" },
+    { "name": "Drugs & Drug Facts", "description": "FDA drug database and AI-enhanced study cards" },
+    { "name": "Clinical Tools", "description": "Medical calculators and clinical procedure guides" },
+    { "name": "Med Math", "description": "Dosage calculation practice problems" },
+    { "name": "Community", "description": "Forum threads and comments" },
+    { "name": "Files", "description": "Study file uploads (PDF/text)" },
+    { "name": "Spaced Repetition", "description": "SM-2 spaced repetition review queue" },
+    { "name": "User", "description": "User preferences and settings" },
+    { "name": "Credits", "description": "AI credit balance and transactions" },
+    { "name": "Extra Practice", "description": "AI-generated extra practice items for pathways" },
+    { "name": "Affiliates", "description": "Affiliate program application and attribution" },
+    { "name": "Admin", "description": "Admin-only platform management endpoints (restricted by email)" }
+  ]
+}

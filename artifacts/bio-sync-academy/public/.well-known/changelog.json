@@ -1,0 +1,73 @@
+{
+  "$schema": "https://biosyncacademy.com/schemas/changelog/v1",
+  "canonical": "https://biosyncacademy.com/llms.txt",
+  "apiCatalog": "https://biosyncacademy.com/.well-known/api-catalog",
+  "latestChangeDate": "2025-07-01",
+  "entries": [
+    {
+      "version": "1.6.0",
+      "date": "2025-07-01",
+      "summary": "NCLEX exam simulation mode added with timed sessions and real-time scoring.",
+      "sections": [
+        "/nclex"
+      ]
+    },
+    {
+      "version": "1.5.0",
+      "date": "2025-06-15",
+      "summary": "Med Math Practice page launched: adaptive medication calculation with per-category mastery tracking.",
+      "sections": [
+        "/med-math"
+      ]
+    },
+    {
+      "version": "1.4.0",
+      "date": "2025-05-01",
+      "summary": "Clerk-based authentication introduced. All NCLEX practice, MAIA, and Pathway pages now require sign-in.",
+      "sections": [
+        "/",
+        "/nclex",
+        "/maia",
+        "/learn"
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "date": "2025-01-15",
+      "summary": "Next-Generation NCLEX (NGN) engine added: bow-tie, extended drag-and-drop, and matrix question types.",
+      "sections": [
+        "/nclex"
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "date": "2024-06-01",
+      "summary": "Discovery Hub and Community forums opened for peer collaboration.",
+      "sections": [
+        "/discovery",
+        "/community"
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "date": "2024-03-01",
+      "summary": "MAIA AI Tutor launched with General Mode and Study Mode (RAG over uploaded files).",
+      "sections": [
+        "/maia"
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2024-01-01",
+      "summary": "Initial platform launch: NCLEX question bank, Study Pathways, Drug Cards, and Clinical Tools.",
+      "sections": [
+        "/",
+        "/nclex",
+        "/learn",
+        "/drugs",
+        "/clinical",
+        "/pricing"
+      ]
+    }
+  ]
+}

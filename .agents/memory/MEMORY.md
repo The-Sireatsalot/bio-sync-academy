@@ -1,0 +1,48 @@
+- [Bio-Sync Academy platform](bio-sync-academy.md) — full nursing ed platform; mock auth (Dev Login); OPENAI_API_KEY needed for MAIA; API returns flat arrays for drugs, structured objects for NCLEX.
+- [MAIA floating tutor & context linking](maia-context-link.md) — shared MaiaProvider backs floating window + /maia page; useMaiaPageContext registers page context; bubble id maia-bubble-btn; needs MaiaProvider wrapping or it throws.
+- [Markdown inline rendering](pathway-markdown.md) — PathwayPlayer lesson content uses a custom renderer; split on /(**[^*]+**)/g to handle inline bold without a markdown library.
+- [Admin access guard](admin-access.md) — AdminPage checks user.email against ADMIN_EMAILS list; sub-tabs are state-driven within one component, not separate routes.
+- [Discovery empty state](discovery-empty.md) — Shows "be first to create" card with /files CTA when filtered.length === 0 and no search; search-empty shows different copy.
+- [File upload + pathway generation](pathway-generation.md) — bounded AI pipeline rule: cap AI calls (~10 merged units), per-call timeout, overall deadline with fallback — or large PDFs churn forever in prod.
+- [MAIA knowledge brain](maia-knowledge-brain.md) — ingestionStatus is authoritative while legacy file fields stay compatible; retrieval is bounded, scoped, exclusion-aware, and cited.
+- [FDA Drug API](fda-drug-api.md) — free, no key; api.fda.gov/drug/label.json; 30-min in-memory cache; deduplicate by genericName before returning.
+- [Clerk Auth integration](clerk-auth-integration.md) — Replit-managed Clerk with react-router-dom (not wouter); ClerkProvider inside BrowserRouter using useNavigate for routerPush/routerReplace; AuthContext bridges Clerk + session for Dev Login coexistence.
+- [Plan display is server-authoritative](plan-server-authoritative.md) — dev/prod Clerk instances have separate user stores; never patch dev metadata expecting prod UI change; UI plan comes from /auth/me (getPlanName + MAX_TIER_EMAILS).
+- [SRS + pathways rework](srs-pathways-rework.md) — SM-2 review endpoint, server-side module unlock enforcement via computeUnlockState, and getAuthUserId (Clerk-first) as the required auth pattern for new routes.
+- [Frontend testing](frontend-testing.md) — bio-sync-academy has Vitest + Testing Library (jsdom); separate vitest.config.ts; setup must stub scrollIntoView; mock api by relative specifier.
+- [Session cookies and cross-origin iframe embeds](session-cookies-iframe.md) — Lax/insecure session cookies silently fail in Canvas iframe embeds; needs trust proxy + sameSite:none, secure:true; test via HTTPS domain not localhost.
+- [PDF and DOCX text extraction](pdf-docx-extraction.md) — pdf-parse v2 and mammoth must be esbuild-external; v2 API uses PDFParse({url}) not buffer.
+- [Extra practice feature](extra-practice-feature.md) — AI flashcards/quiz per pathway reuse reviewItems (tagged via pathwayId FK, namespaced refIds) instead of a new table/endpoint; shared hook+drill component pattern for inside/outside surfaces.
+- [NGN toggle filter chips](ngn-toggle-filters.md) — multi-select chips should swap-to-isolate when clicking a new chip while exactly one is selected, else add/remove normally; plain additive toggling breaks one-click "practice only X".
+- [Shared tier-limit + AI generation lib pattern](tier-limit-generation-lib.md) — reusable createDailyLimiter + generation-lib convention for new AI-gated features (NCLEX gen/breakdown); one daily counter can span multiple related actions.
+- [NCLEX exam simulation grading design](exam-simulation-mode.md) — exam session trusts a client-relayed `correct` boolean (already server-verified via grade-answer) instead of re-grading; deliberate, anti-cheat explicitly out of scope.
+- [Paid rationale gating](paid-rationale-gating.md) — token-gated explanations must live server-side (FEATURE_RATIONALES + entitlement-checked fetch); client paid state keyed to owner id, hidden at render on identity change.
+- [Admin analytics metric semantics](admin-analytics-semantics.md) — mutable-state tables (progress, review_items, transient gen jobs) can't back event metrics; label as latest-state or use durable tables.
+- [Optional schema fallbacks](optional-schema-fallbacks.md) — only downgrade for an explicitly missing optional schema; required identity/data failures must remain visible and staged.
+- [Pathway stone types & metadata](stone-types.md) — 11 stone types live; pathway_steps has a jsonb `metadata` column; scored types: quiz/checkpoint/true_false/fill_blank/challenge; auto-complete: lesson/flashcard/summary/mnemonic; drag_drop completes when all pairs matched.
+- [Pathway backend integrity & security](pathway-backend-integrity.md) — progress must be keyed (user,pathway,step) not (user,step); shared admin.ts isAdmin check; share tokens crypto-random + race-safe upsert; redact med-math metadata on public routes too.
+- [Pending sign-up intent pattern](pending-signup-intent-pattern.md) — carry pre-auth intent (referral code, shared-pathway claim) via localStorage + expiry, claimed in AuthContext once clerkUser is truthy — not Clerk unsafeMetadata.
+- [Durable async-job persistence pattern](generation-job-persistence.md) — persist job status to DB (not a Map), reconcile+refund orphans via one idempotent UPDATE...RETURNING at startup, UUID ids not Date.now() under unique indexes.
+- [Published static cache headers](published-cache-headers.md) — Replit static response headers live in root `.replit` and take effect after republishing.
+- [Clerk identity recovery](clerk-identity-recovery.md) — same-email identity repair must be verified, dry-run, explicit, transactional, and canonical-ID preserving.
+- [MAIA visual resources](maia-visual-resources.md) — diagrams are bounded source-grounded blocks; illustrations are explicit, audited, and session-only.
+- [Document library storage lifecycle](document-library-storage.md) — private direct uploads use owner-checked sessions and persisted ingestion recovery, with cleanup for abandoned objects.
+- [Untrusted ZIP extraction](untrusted-zip-extraction.md) — declared ZIP sizes are attacker-controlled; enforce limits while streaming decompressed output.
+- [Account-backed MAIA history](maia-chat-history.md) — authenticated chats are owner-scoped server state; guests stay transient and illustration images stay session-only.
+- [Unpublished pathway privacy](unpublished-pathway-privacy.md) — new non-public statuses must stay owner-only across every ID route, admin surface, and public share capability.
+- [AI provider configuration](ai-provider-migration.md) — Bio-Sync text uses canonical DeepSeek Flash and MAIA raster images use Recraft V4.1 behind server-only adapters.
+- [AI usage controls and attribution](ai-usage-controls.md) — MAIA chat admission fails open; admin usage attribution and pricing resolve from current account and rate data.
+- [Chromium smoke profile cleanup](billing-smoke-browser.md) — wait for headless Chromium to exit before removing its temporary profile directory.
+- [Clerk browser smoke sessions](clerk-browser-smoke.md) — seed fresh Chromium with published Clerk cookies and scope bearer assertions to app API calls.
+- [Validated .replit edits](replit-config-editing.md) — protected workflow config must be written to a temp file and schema-validated before replacement.
+- [Workspace package linking](workspace-package-linking.md) — after adding a workspace package, run a full pnpm install before resolution checks; lockfile-only leaves links absent.
+- [Stale artifact servers after dependency sync](stale-artifact-servers.md) — restart managed dev workflows after pnpm updates; old processes can hold ports and resolve removed package paths.
+- [Production Clerk smoke access](production-clerk-smoke.md) — signed-in live checks need a session from the published Clerk instance; workspace tokens may be rejected by production.
+- [Stripe sync migration assets](stripe-migration-assets.md) — bundled API builds must ship stripe-replit-sync SQL migrations; missing assets silently skip mirror provisioning.
+- [Invoice-authoritative billing reconciliation](invoice-reconciliation.md) — subscription credits reconcile successful invoices individually; delayed identity/mirror state goes to a durable queue.
+- [Dashboard calendar-day freshness](dashboard-day-freshness.md) — daily dashboard data must key off one reactive UTC date signal; news responses distinguish fresh data from stale fallback.
+- [API typecheck and generated declarations](api-typecheck-generated-declarations.md) — treat TS6305 or mismatched workspace dist errors as build-state issues before changing feature logic.
+- [Public billing sales policy](billing-sales-policy.md) — production must explicitly select Pro for public sales; billing Contact must reuse the established app link.
+- [Models sandbox safety](models-sandbox-safety.md) — a Models test key does not isolate normal API startup; require a proven sandbox-only launch before restarting for Models work.
+- [Models quote ordering](models-etsy-sales.md) — Institutional orders use email quotes and off-site invoices, not Etsy or public checkout; inquiry forms stay off in production.
+- [API generator compatibility](api-codegen-compatibility.md) — Orval's existing js-yaml import failure occurs on Node 20 and 24; repair dependency compatibility rather than changing the API schema.

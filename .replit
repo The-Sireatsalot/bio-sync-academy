@@ -1,0 +1,115 @@
+modules = ["nodejs-24", "python-3.11", "postgresql-16"]
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "check-docs"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "api-server-build"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "frontend-typecheck"
+
+[[workflows.workflow]]
+name = "check-docs"
+author = "agent"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/api-server check:docs"
+
+[[workflows.workflow]]
+name = "api-server-build"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd artifacts/api-server && npm run build && npm run smoke:billing:fixture"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "frontend-typecheck"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd artifacts/bio-sync-academy && npx tsc --noEmit"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[nix]
+channel = "stable-25_05"
+
+[objectStorage]
+defaultBucketID = "replit-objstore-cc63b6a2-2f42-4047-bf87-7d0cb20e691a"
+
+[userenv]
+
+[userenv.shared]
+STRIPE_PRICE_MAX_MONTHLY = "price_1Tm1xkEGVtq0gp7kxvAYZA3A"
+STRIPE_PRICE_PACK_COHORT = "price_1TyannEGVtq0gp7kx3MyBO3X"
+STRIPE_PRICE_PACK_POWER = "price_1TyannEGVtq0gp7k9xcyIZho"
+STRIPE_PRICE_PACK_STANDARD = "price_1TyanmEGVtq0gp7k1KUJz2z2"
+STRIPE_PRICE_PACK_STARTER = "price_1TyanmEGVtq0gp7kOFk1Szqj"
+STRIPE_PRICE_PRO_MONTHLY = "price_1Tm1xjEGVtq0gp7kPmQbbh99"
+STRIPE_PRICE_PRO_PLUS_MONTHLY = "price_1Tm1xkEGVtq0gp7kJoOeIZFc"
+MAX_TIER_EMAILS = "crusius00@gmail.com,lewygirl97@gmail.com"
+
+[userenv.development]
+MODEL_SHOP_TEST_PRICE_LIFE_SIZE_ENGRAVED_STAND = "price_1Ua8rkEMphVD3ueiCtnqZ8Fa"
+MODEL_SHOP_TEST_PRICE_LIFE_SIZE_NO_STAND = "price_1Ua8rjEMphVD3ueiZE1CpdCh"
+MODEL_SHOP_TEST_PRICE_SMALL_NO_STAND = "price_1Ua8rjEMphVD3ueiOHEImZhS"
+
+[[ports]]
+localPort = 8080
+externalPort = 8080
+
+[[ports]]
+localPort = 8081
+externalPort = 8081
+
+[[ports]]
+localPort = 22693
+externalPort = 80
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Cache-Control"
+value = "public, max-age=0, must-revalidate"
+
+[[deployment.responseHeaders]]
+path = "/assets/*"
+name = "Cache-Control"
+value = "public, max-age=31536000, immutable"

@@ -1,0 +1,22 @@
+# Generative Engine Optimization — explicit allow for AI crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# All other crawlers — allow public content, block private routes
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /admin
+Disallow: /files
+Disallow: /review
+Disallow: /notifications
+Disallow: /teams
+Disallow: /billing/
+
+Sitemap: https://biosyncacademy.com/sitemap.xml

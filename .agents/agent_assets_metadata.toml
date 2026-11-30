@@ -1,0 +1,93 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "iFX3_2f5fFKEztO37w28r"
+uri = "file://artifacts/bio-sync-academy/progress-10pct.jpeg"
+type = "image"
+title = "Progress bar — 10% (just after upload)"
+logical_id = "1941f99e-2704-487a-bee5-b516eea47af0"
+
+[[outputs]]
+id = "udxfv4Fe8nsw2tfkpY6cZ"
+uri = "file://artifacts/bio-sync-academy/progress-20pct.jpeg"
+type = "image"
+title = "Progress bar — 20% (MAIA building lessons)"
+logical_id = "e105a4bb-a9f1-4093-b7e3-9d54e8f9a993"
+
+[[outputs]]
+id = "1Y8Xb5Ixpo89UPwkp5bCr"
+uri = "file://artifacts/bio-sync-academy/pathway-done.jpeg"
+type = "image"
+title = "Auto-navigated to pathway when done"
+logical_id = "0045ba95-69c6-430a-84c6-dc98d89b587c"
+
+[[outputs]]
+id = "b3h8fGSBBohZRBHvlMij-"
+uri = "file://screenshots/document-library.jpg"
+type = "image"
+title = "Authenticated Document Library"
+description = "Live authenticated preview of the Bio-Sync Academy Document Library in development mode."
+logical_id = "7220e08a-85ba-4087-8c1e-845307c32695"
+content_hash = "sha256:f8f8dc314417c5c8d6cc81d1519ece7d684847051f4d4981bc7143e1c6b3bcef"
+size = 85866
+mtime_ms = 1789006231237
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:d9074721-ecad-45ee-a5f2-dc3c81b872ad/7220e08a-85ba-4087-8c1e-845307c32695/cd3ed540-3e27-4dbb-8bff-f9716032ffbc"
+storage_version_token = "1789006237156832"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "bY7DdOeoP8YN6OFeTz_oV"
+uri = "file://.local/reports/models-etsy-inventory.html"
+type = "html"
+title = "Models development inventory and verification"
+description = "Complete file-by-file comparison against the latest published source, safety flags, checks, remaining approvals, and the unstarted inquiry-preview proposal."
+logical_id = "1b2bd253-df33-442a-8ef1-120e130a62a6"
+content_hash = "sha256:5bd7db34bf2d9cae459871f3da88f84b56db07716c6650393eed59e548f3bbc8"
+size = 24183
+mtime_ms = 1794544136412
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:d9074721-ecad-45ee-a5f2-dc3c81b872ad/1b2bd253-df33-442a-8ef1-120e130a62a6/f139a0a1-e6e4-489d-815b-6f29ce525f51"
+storage_version_token = "1794544137016884"
+content_type = "text/html"
+
+[[outputs]]
+id = "sVzWcoMbtL--a9kADcxQb"
+uri = "file://generated-artifacts/models-quote/development-review.html"
+type = "html"
+title = "Final Models review — changes, tests and exact diffs"
+description = "Complete file inventory, exact LoginGate and regression-test diffs, screenshot evidence, production schema caveat and rollback guidance. Development only; not published."
+logical_id = "c4ecdf0b-4c20-49ac-b194-20ed8a4945df"
+content_hash = "sha256:76057aabb70b09c93787940a5b5a3547a21e17927a1c599656722d39b0d7f26a"
+size = 71871
+mtime_ms = 1794980026863
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:d9074721-ecad-45ee-a5f2-dc3c81b872ad/c4ecdf0b-4c20-49ac-b194-20ed8a4945df/f5b735c8-7edc-4f7f-ab70-59fbb7911a64"
+storage_version_token = "1794980034077268"
+content_type = "text/html"
+
+[[outputs]]
+id = "x_g5s-2TG_0oSUMgTqqJu"
+uri = "file://generated-artifacts/models-quote/hlhs-section-desktop.jpg"
+type = "image"
+title = "HLHS section — desktop preview"
+description = "Development Models page, anonymous desktop view at the new HLHS product section."
+logical_id = "ab345a0e-817e-4d90-89bc-0bd738aec4a1"
+content_hash = "sha256:42778d337a8ae0f534300a3d7ce798c376d9a55dc724d4fc877eac86b8397e21"
+size = 224056
+mtime_ms = 1795313135286
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:d9074721-ecad-45ee-a5f2-dc3c81b872ad/ab345a0e-817e-4d90-89bc-0bd738aec4a1/6b40fa8e-2fa2-4ed3-a659-b1023b214f57"
+storage_version_token = "1795313198187956"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "P8AUaZs2A2kgHWLZmbBiM"
+uri = "file://generated-artifacts/models-quote/hlhs-section-phone.jpg"
+type = "image"
+title = "HLHS section — phone preview"
+description = "Development Models page, anonymous 390px phone view at the new HLHS product section."
+logical_id = "83588fe1-fb73-4ee8-bee8-f5d559728ac1"
+content_hash = "sha256:21fb0c8684da565e2dbd02ce22fadb32640e730be73e9b6b4439aceecba3134a"
+size = 63939
+mtime_ms = 1795313135722
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:d9074721-ecad-45ee-a5f2-dc3c81b872ad/83588fe1-fb73-4ee8-bee8-f5d559728ac1/73961b42-921e-4af5-a589-688ed1fcdcfc"
+storage_version_token = "1795313198640273"
+content_type = "image/jpeg"

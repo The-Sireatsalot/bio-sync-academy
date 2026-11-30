@@ -1,0 +1,5 @@
+# Compiled output
+dist/
+
+# Uploaded files — persisted across restarts but should not be committed
+data/uploads/

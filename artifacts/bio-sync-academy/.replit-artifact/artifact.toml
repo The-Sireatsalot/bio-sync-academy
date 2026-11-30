@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Bio-Sync Academy"
+version = "1.0.0"
+id = "artifacts/bio-sync-academy"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22693
+
+[services.development]
+run = "pnpm --filter @workspace/bio-sync-academy run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bio-sync-academy", "run", "build" ]
+publicDir = "artifacts/bio-sync-academy/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22693"
+BASE_PATH = "/"
